@@ -1,0 +1,28 @@
+implementation,target_recall,latency_ceiling_us,width,gap,heldout_queries,holdout_recall,holdout_p95_us,mean_distances,status
+adaptive,0.9,250,,,,,,,infeasible on validation
+adaptive,0.9,400,192,0.02,,,,,holdout unmeasured
+adaptive,0.9,800,192,0.0,8000,0.961388,330.752,1497.52,both targets met
+ef,0.9,250,48,0.0,8000,0.927175,84.338,909.79,both targets met
+ef,0.9,400,48,0.0,8000,0.927175,84.338,909.79,both targets met
+ef,0.9,800,48,0.0,8000,0.927175,84.338,909.79,both targets met
+faiss,0.9,250,,,,,,,infeasible on validation
+faiss,0.9,400,48,0.0,8000,0.93185,229.21,942.08,both targets met
+faiss,0.9,800,48,0.0,8000,0.93185,229.21,942.08,both targets met
+adaptive,0.95,250,,,,,,,infeasible on validation
+adaptive,0.95,400,192,0.02,,,,,holdout unmeasured
+adaptive,0.95,800,192,0.0,8000,0.961388,330.752,1497.52,both targets met
+ef,0.95,250,64,0.0,8000,0.950025,106.211,1125.25,both targets met
+ef,0.95,400,64,0.0,8000,0.950025,106.211,1125.25,both targets met
+ef,0.95,800,64,0.0,8000,0.950025,106.211,1125.25,both targets met
+faiss,0.95,250,,,,,,,infeasible on validation
+faiss,0.95,400,64,0.0,8000,0.953913,294.879,1163.45,both targets met
+faiss,0.95,800,64,0.0,8000,0.953913,294.879,1163.45,both targets met
+adaptive,0.98,250,,,,,,,infeasible on validation
+adaptive,0.98,400,192,0.16,8000,0.981413,341.086,1789.04,both targets met
+adaptive,0.98,800,192,0.16,8000,0.981413,341.086,1789.04,both targets met
+ef,0.98,250,128,0.0,8000,0.981713,177.794,1932.07,both targets met
+ef,0.98,400,128,0.0,8000,0.981713,177.794,1932.07,both targets met
+ef,0.98,800,128,0.0,8000,0.981713,177.794,1932.07,both targets met
+faiss,0.98,250,,,,,,,infeasible on validation
+faiss,0.98,400,,,,,,,infeasible on validation
+faiss,0.98,800,128,0.0,8000,0.984088,542.669,1988.72,both targets met

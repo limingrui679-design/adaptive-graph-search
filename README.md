@@ -1,4 +1,6 @@
-# Adaptive Graph Search
+<h1 align="center">Adaptive Graph Search</h1>
+
+<p align="center"><a href="https://limingrui679-design.github.io/adaptive-graph-search/"><strong>Open the results explorer</strong></a> · <a href="comparisons/README.md">Reference comparison</a> · <a href=".github/workflows/verify.yml">Verification</a></p>
 
 How much of a similarity graph should a search explore for a particular query?
 This C++20 project builds a layered nearest-neighbor index and tests a stopping
