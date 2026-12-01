@@ -25,8 +25,12 @@ constexpr Id no_id = std::numeric_limits<Id>::max();
 struct Corpus {
     std::uint32_t dim;
     std::vector<std::uint8_t> bytes;
-    std::size_t size() const { return bytes.size() / dim; }
-    const std::uint8_t* row(Id id) const { return bytes.data() + std::size_t(id) * dim; }
+    std::size_t size() const {
+        return bytes.size() / dim;
+    }
+    const std::uint8_t* row(Id id) const {
+        return bytes.data() + std::size_t(id) * dim;
+    }
 };
 
 inline Dist squared_l2(const std::uint8_t* a, const std::uint8_t* b, unsigned dim) {
@@ -58,11 +62,18 @@ struct Scratch {
     std::uint64_t calls = 0;
     unsigned expanded = 0;
     void start() {
-        if (++epoch == 0) { std::fill(seen.begin(), seen.end(), 0); epoch = 1; }
-        frontier.clear(); best.clear(); calls = 0; expanded = 0;
+        if (++epoch == 0) {
+            std::fill(seen.begin(), seen.end(), 0);
+            epoch = 1;
+        }
+        frontier.clear();
+        best.clear();
+        calls = 0;
+        expanded = 0;
     }
     bool visit(Id id) {
-        if (seen[id] == epoch) return false;
+        if (seen[id] == epoch)
+            return false;
         seen[id] = epoch;
         return true;
     }
@@ -83,18 +94,24 @@ struct QueryResult {
 };
 
 class Graph {
-public:
+  public:
     Graph(const Corpus& data, unsigned degree, unsigned construction_width, std::uint64_t seed);
     void insert_next(Scratch& work);
     QueryResult search(const std::uint8_t* query, unsigned k, Policy policy, Scratch& work) const;
     void save(const std::string& path) const;
     static Graph load(const Corpus& data, const std::string& path);
     void verify() const;
-    Id size() const { return count_; }
-    unsigned max_level() const { return max_level_; }
-    unsigned degree() const { return degree_; }
+    Id size() const {
+        return count_;
+    }
+    unsigned max_level() const {
+        return max_level_;
+    }
+    unsigned degree() const {
+        return degree_;
+    }
 
-private:
+  private:
     const Corpus& data_;
     unsigned degree_, construction_width_;
     std::uint64_t seed_;
@@ -104,17 +121,23 @@ private:
     std::vector<Id> base_links_, tower_offsets_, tower_links_;
     std::vector<std::uint8_t> levels_, base_counts_, tower_counts_;
 
-    unsigned width(unsigned layer) const { return layer ? degree_ : 2 * degree_; }
-    std::size_t tower_slot(Id id, unsigned layer) const { return std::size_t(tower_offsets_[id]) + layer - 1; }
+    unsigned width(unsigned layer) const {
+        return layer ? degree_ : 2 * degree_;
+    }
+    std::size_t tower_slot(Id id, unsigned layer) const {
+        return std::size_t(tower_offsets_[id]) + layer - 1;
+    }
     std::span<const Id> links(Id id, unsigned layer) const;
     void set_links(Id id, unsigned layer, const std::vector<Id>& neighbors);
     void add_reciprocal(Id target, Id incoming, unsigned layer, Scratch& work);
     Hit greedy(const std::uint8_t* q, Hit from, unsigned layer, Scratch& work) const;
-    void explore_ef(const std::uint8_t* q, Hit from, unsigned layer, unsigned ef, Scratch& work) const;
-    void choose_diverse(const std::vector<Hit>& sorted, unsigned capacity, std::vector<Id>& out) const;
+    void explore_ef(const std::uint8_t* q, Hit from, unsigned layer, unsigned ef,
+                    Scratch& work) const;
+    void choose_diverse(const std::vector<Hit>& sorted, unsigned capacity,
+                        std::vector<Id>& out) const;
     Dist measure(const std::uint8_t* q, Id id, Scratch& work) const {
         ++work.calls;
         return squared_l2(q, data_.row(id), data_.dim);
     }
 };
-}  // namespace ann
+} // namespace ann
