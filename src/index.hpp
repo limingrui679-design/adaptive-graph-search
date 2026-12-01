@@ -33,6 +33,8 @@ struct Corpus {
     }
 };
 
+Corpus read_corpus(const std::string& path);
+
 inline Dist squared_l2(const std::uint8_t* a, const std::uint8_t* b, unsigned dim) {
 #if defined(__aarch64__) && defined(__ARM_NEON)
     if (dim == 128) {
@@ -58,7 +60,7 @@ struct Scratch {
     std::vector<std::uint32_t> seen;
     std::uint32_t epoch = 0;
     std::vector<Hit> frontier, best, candidates;
-    std::vector<Id> selected;
+    std::vector<Id> selected, previous_winners, current_winners;
     std::uint64_t calls = 0;
     unsigned expanded = 0;
     void start() {
@@ -93,6 +95,13 @@ struct QueryResult {
     unsigned expansions;
 };
 
+struct GraphStatistics {
+    std::uint64_t base_edges;
+    Id reached_from_entry;
+    Id zero_incoming;
+    Id reachable_via_layers;
+};
+
 class Graph {
   public:
     Graph(const Corpus& data, unsigned degree, unsigned construction_width, std::uint64_t seed);
@@ -101,6 +110,7 @@ class Graph {
     void save(const std::string& path) const;
     static Graph load(const Corpus& data, const std::string& path);
     void verify() const;
+    GraphStatistics statistics() const;
     Id size() const {
         return count_;
     }

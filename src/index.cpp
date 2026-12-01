@@ -1,5 +1,6 @@
 #include "index.hpp"
 #include <array>
+#include <filesystem>
 #include <istream>
 #include <numeric>
 #include <ostream>
@@ -55,6 +56,21 @@ template <class T> void read_vec(std::istream& s, std::vector<T>& v, std::size_t
         throw std::runtime_error("truncated adjacency data");
 }
 } // namespace
+
+Corpus read_corpus(const std::string& path) {
+    std::ifstream s(path, std::ios::binary);
+    std::uint32_t n = 0, dim = 0;
+    s.read(reinterpret_cast<char*>(&n), 4);
+    s.read(reinterpret_cast<char*>(&dim), 4);
+    if (!s || n == 0 || dim == 0 || dim > 65535 ||
+        std::filesystem::file_size(path) != 8 + std::uint64_t(n) * dim)
+        throw std::runtime_error("invalid matrix: " + path);
+    Corpus result{dim, std::vector<std::uint8_t>(std::size_t(n) * dim)};
+    s.read(reinterpret_cast<char*>(result.bytes.data()), result.bytes.size());
+    if (!s)
+        throw std::runtime_error("truncated matrix: " + path);
+    return result;
+}
 
 Graph::Graph(const Corpus& data, unsigned degree, unsigned construction_width, std::uint64_t seed)
     : data_(data), degree_(degree), construction_width_(construction_width), seed_(seed),
@@ -209,7 +225,10 @@ QueryResult Graph::search(const std::uint8_t* q, unsigned k, Policy policy, Scra
         w.frontier.push_back(root);
         w.best.push_back(root);
         unsigned next_check = policy.first_check;
-        std::vector<Id> previous;
+        auto& previous = w.previous_winners;
+        auto& current = w.current_winners;
+        previous.clear();
+        current.clear();
         while (w.expanded < policy.budget && !w.frontier.empty()) {
             auto h = pop(w.frontier, nearest_first);
             ++w.expanded;
@@ -220,29 +239,67 @@ QueryResult Graph::search(const std::uint8_t* q, unsigned k, Policy policy, Scra
                 push(w.frontier, c, nearest_first);
                 keep(w.best, c, k);
             }
-            if (policy.mode == Mode::fixed_expansions || w.expanded != next_check ||
-                w.best.size() < k)
+            if (policy.mode == Mode::fixed_expansions || w.expanded != next_check)
+                continue;
+            next_check =
+                static_cast<unsigned>(std::min<std::uint64_t>(policy.budget, 2ULL * next_check));
+            if (w.best.size() < k)
                 continue;
             const auto kth = w.best.front().first;
             const double margin = w.frontier.empty() ? std::numeric_limits<double>::infinity()
                                                      : (double(w.frontier.front().first) - kth) /
                                                            std::max<Dist>(1, kth);
-            std::vector<Id> current;
+            current.clear();
             for (auto hit : w.best)
                 current.push_back(hit.second);
             std::sort(current.begin(), current.end());
             if (margin >= policy.gap &&
                 (policy.mode == Mode::gap_only || (!previous.empty() && current == previous)))
                 break;
-            previous = std::move(current);
-            next_check =
-                static_cast<unsigned>(std::min<std::uint64_t>(policy.budget, 2ULL * next_check));
+            previous.swap(current);
         }
     }
     std::sort(w.best.begin(), w.best.end());
+    if (w.best.size() < k)
+        throw std::runtime_error("reachable component did not yield k neighbors");
     if (w.best.size() > k)
         w.best.resize(k);
     return {w.best, w.calls, w.expanded};
+}
+
+GraphStatistics Graph::statistics() const {
+    if (!count_)
+        return {0, 0, 0, 0};
+    std::vector<unsigned char> incoming(count_, 0), visited(count_, 0);
+    std::uint64_t edges = 0;
+    for (Id u = 0; u < count_; ++u) {
+        auto neighbors = links(u, 0);
+        edges += neighbors.size();
+        for (Id v : neighbors)
+            incoming[v] = 1;
+    }
+    std::vector<Id> reachable{entry_};
+    visited[entry_] = 1;
+    auto expand = [&](unsigned layer) {
+        for (std::size_t i = 0; i < reachable.size(); ++i) {
+            for (Id v : links(reachable[i], layer)) {
+                if (!visited[v]) {
+                    visited[v] = 1;
+                    reachable.push_back(v);
+                }
+            }
+        }
+    };
+    expand(0);
+    auto base_reach = static_cast<Id>(reachable.size());
+    std::fill(visited.begin(), visited.end(), 0);
+    reachable.assign(1, entry_);
+    visited[entry_] = 1;
+    // Every node reached on an upper level can descend to itself at the next level.
+    for (int layer = static_cast<int>(max_level_); layer >= 0; --layer)
+        expand(layer);
+    return {edges, base_reach, static_cast<Id>(std::count(incoming.begin(), incoming.end(), 0)),
+            static_cast<Id>(reachable.size())};
 }
 
 void Graph::verify() const {

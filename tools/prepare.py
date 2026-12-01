@@ -4,10 +4,10 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import struct
 import sys
 import urllib.request
+from pathlib import Path
 
 import h5py
 import numpy as np
@@ -37,16 +37,21 @@ def publisher_fingerprint(path):
 
 
 def write_matrix(dataset, path):
-    with path.open("wb") as stream:
-        stream.write(struct.pack("<II", *dataset.shape))
-        for start in range(0, len(dataset), 8192):
-            rows = dataset[start : start + 8192]
-            encoded = rows.astype(np.uint8)
-            if not np.array_equal(encoded, rows):
-                raise ValueError(
-                    "Descriptors cannot be represented losslessly as bytes"
-                )
-            stream.write(encoded.tobytes())
+    temporary = path.with_suffix(path.suffix + ".partial")
+    try:
+        with temporary.open("wb") as stream:
+            stream.write(struct.pack("<II", *dataset.shape))
+            for start in range(0, len(dataset), 8192):
+                rows = dataset[start : start + 8192]
+                encoded = rows.astype(np.uint8)
+                if not np.array_equal(encoded, rows):
+                    raise ValueError(
+                        "Descriptors cannot be represented losslessly as bytes"
+                    )
+                stream.write(encoded.tobytes())
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def main():

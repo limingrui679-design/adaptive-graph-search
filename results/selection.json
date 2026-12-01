@@ -1,0 +1,122 @@
+[
+  {
+    "budget": 192,
+    "family": "adaptive",
+    "gap": 0,
+    "target": 0.9,
+    "validation_recall": 0.9625999999999999,
+    "validation_target_met": true
+  },
+  {
+    "budget": 192,
+    "family": "adaptive",
+    "gap": 0,
+    "target": 0.95,
+    "validation_recall": 0.9625999999999999,
+    "validation_target_met": true
+  },
+  {
+    "budget": 192,
+    "family": "adaptive",
+    "gap": 0.16,
+    "target": 0.98,
+    "validation_recall": 0.98085,
+    "validation_target_met": true
+  },
+  {
+    "budget": 48,
+    "family": "ef",
+    "gap": 0.0,
+    "target": 0.9,
+    "validation_recall": 0.9285500000000001,
+    "validation_target_met": true
+  },
+  {
+    "budget": 64,
+    "family": "ef",
+    "gap": 0.0,
+    "target": 0.95,
+    "validation_recall": 0.9506500000000001,
+    "validation_target_met": true
+  },
+  {
+    "budget": 128,
+    "family": "ef",
+    "gap": 0.0,
+    "target": 0.98,
+    "validation_recall": 0.9823999999999999,
+    "validation_target_met": true
+  },
+  {
+    "budget": 48,
+    "family": "faiss",
+    "gap": 0.0,
+    "target": 0.9,
+    "validation_recall": 0.9352499999999999,
+    "validation_target_met": true
+  },
+  {
+    "budget": 64,
+    "family": "faiss",
+    "gap": 0.0,
+    "target": 0.95,
+    "validation_recall": 0.9557499999999999,
+    "validation_target_met": true
+  },
+  {
+    "budget": 128,
+    "family": "faiss",
+    "gap": 0.0,
+    "target": 0.98,
+    "validation_recall": 0.98525,
+    "validation_target_met": true
+  },
+  {
+    "budget": 48,
+    "family": "fixed",
+    "gap": 0.0,
+    "target": 0.9,
+    "validation_recall": 0.9218500000000001,
+    "validation_target_met": true
+  },
+  {
+    "budget": 96,
+    "family": "fixed",
+    "gap": 0.0,
+    "target": 0.95,
+    "validation_recall": 0.97165,
+    "validation_target_met": true
+  },
+  {
+    "budget": 128,
+    "family": "fixed",
+    "gap": 0.0,
+    "target": 0.98,
+    "validation_recall": 0.9822,
+    "validation_target_met": true
+  },
+  {
+    "budget": 192,
+    "family": "gap",
+    "gap": 0.1,
+    "target": 0.9,
+    "validation_recall": 0.9278000000000001,
+    "validation_target_met": true
+  },
+  {
+    "budget": 192,
+    "family": "gap",
+    "gap": 0.16,
+    "target": 0.95,
+    "validation_recall": 0.97065,
+    "validation_target_met": true
+  },
+  {
+    "budget": 192,
+    "family": "gap",
+    "gap": 0.24,
+    "target": 0.98,
+    "validation_recall": 0.98835,
+    "validation_target_met": true
+  }
+]

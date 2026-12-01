@@ -1,0 +1,16 @@
+{
+  "all_official_queries": 10000,
+  "all_query_id_recall": 0.99935,
+  "all_query_radius_recall": 1.0,
+  "budget": 1000000,
+  "family": "exact",
+  "gap": 0.0,
+  "id_recall": 0.9984999999999999,
+  "max_squared_radius_error": 0.0,
+  "mean_distances": 1000000.0,
+  "mean_expansions": null,
+  "median_us": 14505.729,
+  "p95_us": 15488.7292,
+  "queries": 200,
+  "radius_recall": 1.0
+}

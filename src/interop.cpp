@@ -5,26 +5,13 @@
 
 namespace {
 thread_local std::string last_error;
-ann::Corpus read_base(const char* path) {
-    std::ifstream input(path, std::ios::binary);
-    unsigned n = 0, dim = 0;
-    input.read(reinterpret_cast<char*>(&n), 4);
-    input.read(reinterpret_cast<char*>(&dim), 4);
-    if (!input || !dim || dim > 65535 || !n ||
-        std::filesystem::file_size(path) != 8 + std::uint64_t(n) * dim)
-        throw std::runtime_error("invalid descriptor file");
-    ann::Corpus result{dim, std::vector<std::uint8_t>(std::size_t(n) * dim)};
-    input.read(reinterpret_cast<char*>(result.bytes.data()), result.bytes.size());
-    if (!input)
-        throw std::runtime_error("incomplete descriptor file");
-    return result;
-}
 struct Handle {
     ann::Corpus corpus;
     ann::Graph graph;
     ann::Scratch scratch;
     Handle(const char* data, const char* index)
-        : corpus(read_base(data)), graph(ann::Graph::load(corpus, index)), scratch(corpus.size()) {}
+        : corpus(ann::read_corpus(data)), graph(ann::Graph::load(corpus, index)),
+          scratch(corpus.size()) {}
 };
 } // namespace
 extern "C" {

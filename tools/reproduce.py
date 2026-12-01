@@ -1,11 +1,13 @@
 """Execute the full pinned experiment, from publisher file to reports, in order."""
 
 import argparse
+import fcntl
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from datetime import datetime, timezone
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
@@ -17,15 +19,7 @@ def run(*cmd):
     subprocess.run(list(map(str, cmd)), cwd=ROOT, check=True)
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("data", type=Path)
-    p.add_argument("--results", type=Path, default=ROOT / "results")
-    args = p.parse_args()
-    root = args.data.resolve()
-    out = args.results.resolve()
-    root.mkdir(parents=True, exist_ok=True)
-    out.mkdir(parents=True, exist_ok=True)
+def execute(root, out):
     run("make", "all", "test")
     run(sys.executable, TOOLS / "prepare.py", root)
     built = subprocess.run(
@@ -49,6 +43,28 @@ def main():
         run(sys.executable, BENCH, stage, root, "--results", out)
     run(sys.executable, TOOLS / "report.py", out)
     run(sys.executable, TOOLS / "verify.py", out, "--data", root)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("data", type=Path)
+    parser.add_argument(
+        "--results", type=Path, help="Empty output directory for this run"
+    )
+    args = parser.parse_args()
+    root = args.data.resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    out = args.results.resolve() if args.results else root / "runs" / stamp
+    with (root / ".run.lock").open("a") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        if out.exists() and any(out.iterdir()):
+            parser.error(
+                "output already contains files; use a fresh directory or the timestamped default"
+            )
+        out.mkdir(parents=True, exist_ok=True)
+        execute(root, out)
+        print("Verified report:", out / "REPORT.md", flush=True)
 
 
 if __name__ == "__main__":

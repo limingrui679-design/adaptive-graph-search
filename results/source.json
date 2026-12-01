@@ -1,0 +1,14 @@
+{
+  "url": "https://ann-benchmarks.com/sift-128-euclidean.hdf5",
+  "sha256": "dd6f0a6ed6b7ebb8934680f861a33ed01ff33991eaee4fd60914d854a0ca5984",
+  "publisher_etag": "2bf1ef4c0c3e17031bd64980774eea09-63",
+  "bytes": 525128288,
+  "base_vectors": 1000000,
+  "dimensions": 128,
+  "published_queries": 10000,
+  "validation_queries": 2000,
+  "held_out_queries": 8000,
+  "split_seed": 20261201,
+  "sha256_validation_ids": "73f7f0af31560c5a5e14ea46e9845daca4501e9617c35e9575c89b621abf9881",
+  "sha256_test_ids": "332b0cbb606794eb3a5f69381ba77ae98f0ece090d62b6adaedf24fb5e6804d7"
+}

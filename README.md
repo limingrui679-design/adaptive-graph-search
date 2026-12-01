@@ -1,0 +1,83 @@
+# Adaptive Graph Search
+
+How much of a similarity graph should a search explore for a particular query?
+This C++20 project builds a layered nearest-neighbor index and tests a stopping
+rule that can assign different amounts of work to different image descriptors.
+It compares that rule with fixed search widths, fixed expansion budgets,
+a gap-only ablation, Faiss HNSWFlat and exact search on SIFT1M.
+
+[Results and paired comparisons](results/REPORT.md) · [Experiment protocol](PROTOCOL.md) · [Per-query observations](results/observations/)
+
+![Held-out SIFT1M recall versus mean distance evaluations for the registered search policies](results/holdout-frontier.svg)
+
+## How the search works
+
+Insertion samples a level, descends greedily, searches for possible neighbors
+and prunes redundant edges by distance. The base layer has room for twice as
+many links as the upper layers. The representation packs adjacency in
+contiguous arrays. SIFT's descriptor components are integers that round-trip
+exactly through one byte; the query distance uses an exact 32-bit sum of
+squares. A portable implementation and an ARM NEON kernel use the same distance.
+
+A query descends the hierarchy and opens a best-first search on its base
+layer. At checkpoints the adaptive policy checks the ten current winners and
+the distance to the closest queued candidate. When the winners remain stable
+and that candidate lies sufficiently beyond the tenth neighbor, it stops.
+Other queries keep their frontier and continue exploring. The held-out
+experiment measures the errors this shortcut introduces.
+
+## Run it
+
+A C++20 compiler and Make are sufficient for core tests.
+
+```sh
+make all test
+```
+
+For the complete benchmark, use Python 3.11 or newer on a little-endian Linux
+or macOS machine. The first run retrieves the 501 MiB publisher file. Allow
+several gigabytes of storage for indexes, working matrices and results.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-benchmark.txt
+python tools/reproduce.py ./data
+```
+
+The runner prints the new report directory. To check the committed measurements
+without rebuilding the indexes, install NumPy and run:
+
+```sh
+python tools/verify.py results
+```
+
+To check every returned neighbor against the original descriptors as well:
+
+```sh
+python tools/prepare.py ./data
+python tools/verify.py results --data ./data
+```
+
+The binary also exposes the index directly. The prepared matrices start with
+little-endian unsigned 32-bit row and dimension counts, followed by row-major
+unsigned bytes. Query lists contain one zero-based query ID per line.
+
+```sh
+build/ann build data/base.u8 data/graph.bin 16 80 731
+build/ann inspect data/base.u8 data/graph.bin
+build/ann query data/base.u8 data/graph.bin data/queries.u8 data/test.ids 10 adaptive 192 0.10
+```
+
+## Sources and implementation
+
+The graph follows the layered construction and diversified neighbor selection
+described by Malkov and Yashunin. The adaptive stopping policy, graph storage,
+evaluation code and validation split are implemented here. The independent
+index baseline uses Faiss 1.13.2. Development and benchmark tooling were
+prepared with Codex assistance. This repository distributes code and derived
+measurements; the original descriptors are available from the benchmark publisher.
+
+- [HNSW paper](https://arxiv.org/abs/1603.09320)
+- [ANN-Benchmarks and the SIFT1M corpus](https://github.com/erikbern/ann-benchmarks#data-sets)
+- [Faiss index reference](https://github.com/facebookresearch/faiss/wiki/Faiss-indexes)

@@ -7,10 +7,10 @@ import gzip
 import io
 import json
 import os
-from pathlib import Path
 import platform
 import subprocess
 import sys
+from pathlib import Path
 from time import perf_counter, perf_counter_ns
 
 for variable in (
@@ -54,10 +54,10 @@ def write_rows(path, rows):
 def settings():
     for family in ("ef", "fixed", "faiss"):
         for width in WIDTHS:
-            yield dict(family=family, budget=width, gap=0.0)
+            yield {"family": family, "budget": width, "gap": 0.0}
     for family in ("adaptive", "gap"):
         for gap in GAPS:
-            yield dict(family=family, budget=192, gap=gap)
+            yield {"family": family, "budget": 192, "gap": gap}
 
 
 def name(setting):
@@ -66,7 +66,7 @@ def name(setting):
 
 def select(rows):
     selected = []
-    for family in sorted(set(r["family"] for r in rows)):
+    for family in sorted({r["family"] for r in rows}):
         family_rows = [r for r in rows if r["family"] == family]
         for target in TARGETS:
             candidates = [r for r in family_rows if r["radius_recall"] >= target]
@@ -213,7 +213,7 @@ def observe(query, order, warm):
     for i, qid in enumerate(order):
         row, timing[i], work[i], expansions[i] = query(qid)
         found[i] = row
-    return dict(found=found, ns=timing, calls=work, expansions=expansions)
+    return {"found": found, "ns": timing, "calls": work, "expansions": expansions}
 
 
 def summarize(setting, obs, hits, strict, times_ns):
@@ -236,32 +236,32 @@ def save_records(path, order, obs, times, hits, strict):
     with (
         path.open("wb") as raw,
         gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed,
+        io.TextIOWrapper(compressed, newline="") as stream,
     ):
-        with io.TextIOWrapper(compressed, newline="") as stream:
-            writer = csv.writer(stream)
+        writer = csv.writer(stream)
+        writer.writerow(
+            [
+                "query_id",
+                "radius_hits",
+                "id_hits",
+                "distance_calls",
+                "expansions",
+                *[f"pass_{i + 1}_ns" for i in range(len(times))],
+                "neighbor_ids",
+            ]
+        )
+        for i, qid in enumerate(order):
             writer.writerow(
                 [
-                    "query_id",
-                    "radius_hits",
-                    "id_hits",
-                    "distance_calls",
-                    "expansions",
-                    *[f"pass_{i + 1}_ns" for i in range(len(times))],
-                    "neighbor_ids",
+                    qid,
+                    hits[i],
+                    strict[i],
+                    obs["calls"][i],
+                    obs["expansions"][i],
+                    *[t[i] for t in times],
+                    " ".join(map(str, obs["found"][i])),
                 ]
             )
-            for i, qid in enumerate(order):
-                writer.writerow(
-                    [
-                        qid,
-                        hits[i],
-                        strict[i],
-                        obs["calls"][i],
-                        obs["expansions"][i],
-                        *[t[i] for t in times],
-                        " ".join(map(str, obs["found"][i])),
-                    ]
-                )
 
 
 def build_faiss(root):
@@ -420,6 +420,31 @@ def main():
             meta["processor"] = subprocess.check_output(
                 ["sysctl", "-n", "machdep.cpu.brand_string"], text=True
             ).strip()
+        meta["graph_structure"] = json.loads(
+            subprocess.check_output(
+                [
+                    str(ROOT / "build" / "ann"),
+                    "inspect",
+                    str(args.data / "base.u8"),
+                    str(args.data / "graph.bin"),
+                ],
+                text=True,
+            )
+        )
+        meta["memory_probe"] = {
+            engine: json.loads(
+                subprocess.check_output(
+                    [
+                        sys.executable,
+                        str(ROOT / "tools" / "memory_probe.py"),
+                        str(args.data),
+                        engine,
+                    ],
+                    text=True,
+                )
+            )
+            for engine in ("custom", "faiss")
+        }
         write_json(output / "environment.json", meta)
     else:
         evaluate(args.data, output, args.stage == "holdout")

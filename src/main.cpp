@@ -7,21 +7,6 @@
 
 using Clock = std::chrono::steady_clock;
 
-ann::Corpus read_matrix(const std::string& path) {
-    std::ifstream s(path, std::ios::binary);
-    std::uint32_t n = 0, dim = 0;
-    s.read(reinterpret_cast<char*>(&n), 4);
-    s.read(reinterpret_cast<char*>(&dim), 4);
-    if (!s || n == 0 || dim == 0 || dim > 65535 ||
-        std::filesystem::file_size(path) != 8 + std::uint64_t(n) * dim)
-        throw std::runtime_error("invalid matrix: " + path);
-    ann::Corpus result{dim, std::vector<std::uint8_t>(std::size_t(n) * dim)};
-    s.read(reinterpret_cast<char*>(result.bytes.data()), result.bytes.size());
-    if (!s)
-        throw std::runtime_error("truncated matrix: " + path);
-    return result;
-}
-
 unsigned argument(const char* text) {
     std::size_t used = 0;
     if (!text[0] || text[0] == '-')
@@ -47,8 +32,18 @@ int run(int argc, char** argv) {
     if (argc < 2)
         throw std::invalid_argument("expected build or query");
     std::string command = argv[1];
+    if (command == "inspect" && argc == 4) {
+        auto corpus = ann::read_corpus(argv[2]);
+        auto graph = ann::Graph::load(corpus, argv[3]);
+        auto stats = graph.statistics();
+        std::cout << "{\"rows\":" << graph.size() << ",\"base_edges\":" << stats.base_edges
+                  << ",\"reachable_from_base_entry\":" << stats.reached_from_entry
+                  << ",\"zero_incoming_at_base\":" << stats.zero_incoming
+                  << ",\"reachable_via_layers\":" << stats.reachable_via_layers << "}\n";
+        return 0;
+    }
     if (command == "build" && argc == 7) {
-        auto corpus = read_matrix(argv[2]);
+        auto corpus = ann::read_corpus(argv[2]);
         const auto start = Clock::now();
         ann::Graph graph(corpus, argument(argv[4]), argument(argv[5]), argument(argv[6]));
         ann::Scratch work(corpus.size());
@@ -69,9 +64,9 @@ int run(int argc, char** argv) {
         return 0;
     }
     if (command == "query" && argc == 10) {
-        auto corpus = read_matrix(argv[2]);
+        auto corpus = ann::read_corpus(argv[2]);
         auto graph = ann::Graph::load(corpus, argv[3]);
-        auto queries = read_matrix(argv[4]);
+        auto queries = ann::read_corpus(argv[4]);
         if (queries.dim != corpus.dim)
             throw std::runtime_error("dimension mismatch");
         std::ifstream ids(argv[5]);
