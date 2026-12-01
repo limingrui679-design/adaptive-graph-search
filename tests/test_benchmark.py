@@ -2,6 +2,7 @@
 
 import csv
 import gzip
+import json
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import benchmark as bench
 from prepare import write_matrix
+from topology import read_topology
 
 
 class EndToEndTest(unittest.TestCase):
@@ -39,6 +41,30 @@ class EndToEndTest(unittest.TestCase):
                 capture_output=True,
             )
             native = bench.NativeGraph(root, queries)
+            audit = json.loads(
+                subprocess.check_output(
+                    [
+                        str(ROOT / "build" / "ann"),
+                        "inspect",
+                        str(root / "base.u8"),
+                        str(root / "graph.bin"),
+                    ],
+                    text=True,
+                )
+            )
+            self.assertEqual(
+                read_topology(root / "graph.bin"),
+                {
+                    k: audit[k]
+                    for k in (
+                        "rows",
+                        "reachable_from_base_entry",
+                        "reachable_via_layers",
+                        "exact_tail_ids",
+                        "base_edges",
+                    )
+                },
+            )
             flat = bench.faiss.IndexFlatL2(16)
             flat.add(base.astype("float32"))
             reference = bench.FaissGraph(flat, queries, exact=True)
@@ -59,6 +85,19 @@ class EndToEndTest(unittest.TestCase):
             self.assertEqual(
                 list(map(int, rows[0]["neighbor_ids"].split())), list(truth["found"][0])
             )
+            native.close()
+            native.close()
+            with self.assertRaisesRegex(ValueError, "indexed dimension"):
+                bench.NativeGraph(root, queries[:, :-1])
+            with self.assertRaisesRegex(ValueError, "byte matrix"):
+                bench.NativeGraph(root, queries.astype("float32"))
+            strided = np.ascontiguousarray(queries[:, ::-1])[:, ::-1]
+            self.assertFalse(strided.flags.c_contiguous)
+            native = bench.NativeGraph(root, strided)
+            measured = bench.observe(
+                native.bind({"family": "ef", "budget": 240, "gap": 0}), order, order[:1]
+            )
+            self.assertTrue(np.array_equal(truth["found"], measured["found"]))
             native.close()
             with self.assertRaises(ValueError):
                 write_matrix(

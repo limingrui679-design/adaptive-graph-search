@@ -110,7 +110,11 @@ class Graph {
     void save(const std::string& path) const;
     static Graph load(const Corpus& data, const std::string& path);
     void verify() const;
+    void seal();
     GraphStatistics statistics() const;
+    std::span<const Id> exact_tail() const {
+        return exact_tail_;
+    }
     Id size() const {
         return count_;
     }
@@ -128,6 +132,10 @@ class Graph {
     std::mt19937_64 rng_;
     Id count_ = 0, entry_ = no_id;
     unsigned max_level_ = 0;
+    bool sealed_ = false;
+    GraphStatistics sealed_statistics_{};
+    std::vector<Id> exact_tail_;
+    GraphStatistics analyze_reachability(std::vector<Id>* missed) const;
     std::vector<Id> base_links_, tower_offsets_, tower_links_;
     std::vector<std::uint8_t> levels_, base_counts_, tower_counts_;
 

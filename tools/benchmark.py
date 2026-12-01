@@ -46,7 +46,7 @@ def matrix(path):
 
 def write_rows(path, rows):
     with path.open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -89,6 +89,18 @@ def select(rows):
 
 class NativeGraph:
     def __init__(self, root, queries):
+        self.queries = np.ascontiguousarray(queries)
+        with (root / "base.u8").open("rb") as stream:
+            header = np.fromfile(stream, dtype="<u4", count=2)
+        if (
+            header.size != 2
+            or self.queries.dtype != np.uint8
+            or self.queries.ndim != 2
+            or self.queries.shape[1] != int(header[1])
+        ):
+            raise ValueError(
+                "queries must be a byte matrix matching the indexed dimension"
+            )
         self.lib = ct.CDLL(str(ROOT / "build" / "libags.so"))
         ptr = ct.c_void_p
         self.lib.ags_open.argtypes = (ct.c_char_p, ct.c_char_p)
@@ -115,8 +127,8 @@ class NativeGraph:
         if not self.handle:
             raise RuntimeError(self.lib.ags_error().decode())
         self.qptr = [
-            ptr(queries.ctypes.data + i * queries.strides[0])
-            for i in range(len(queries))
+            ptr(self.queries.ctypes.data + i * self.queries.strides[0])
+            for i in range(len(self.queries))
         ]
         self.result = np.empty(K, np.int64)
         self.result_ptr = ptr(self.result.ctypes.data)
@@ -148,7 +160,9 @@ class NativeGraph:
         return query
 
     def close(self):
-        self.lib.ags_close(self.handle)
+        if self.handle:
+            self.lib.ags_close(self.handle)
+            self.handle = None
 
 
 class FaissGraph:
@@ -430,6 +444,32 @@ def main():
                 ],
                 text=True,
             )
+        )
+        audit = meta["graph_structure"]
+        tail = audit["exact_tail_ids"]
+        ensure_corpus = matrix(args.data / "base.u8")
+        probes = []
+        if tail:
+            queries = np.ascontiguousarray(ensure_corpus[tail])
+            verification_graph = NativeGraph(args.data, queries)
+            probe = verification_graph.bind({"family": "ef", "budget": 16, "gap": 0.0})
+            for i, row_id in enumerate(tail):
+                hits, _, calls, _ = probe(i)
+                nearest_id = int(hits[0])
+                difference = queries[i].astype(np.int32) - ensure_corpus[
+                    nearest_id
+                ].astype(np.int32)
+                probes.append(
+                    {
+                        "row_id": row_id,
+                        "returned_ids": hits.tolist(),
+                        "first_squared_distance": int(difference @ difference),
+                        "distance_evaluations": calls,
+                    }
+                )
+            verification_graph.close()
+        write_json(
+            output / "topology.json", {"graph": audit, "direct_query_probes": probes}
         )
         meta["memory_probe"] = {
             engine: json.loads(

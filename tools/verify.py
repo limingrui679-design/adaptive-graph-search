@@ -93,7 +93,7 @@ def check_record(root, record, expected_ids, data, passes):
                 (block[:, :, None] == truth[idx, None, :]).any(axis=2), axis=1
             )
             ensure(np.array_equal(exact_ids, strict[section]), code + " strict hits")
-    return work, hits, depth
+    return work, hits, depth, us
 
 
 def main():
@@ -245,8 +245,8 @@ def main():
     pairs = read_table(root / "paired.csv")
     ensure(len(pairs) == 12, "registered comparisons")
     for p in pairs:
-        aw, ah, _ = records[p["adaptive"]]
-        bw, bh, _ = records[p["comparator"]]
+        aw, ah, _, _ = records[p["adaptive"]]
+        bw, bh, _, _ = records[p["comparator"]]
         close(p["recall_difference"], np.mean(ah - bh) / 10, "paired recall")
         close(p["distance_difference"], np.mean(aw - bw), "paired distance work")
         for term in ["recall", "distance"]:
@@ -266,17 +266,79 @@ def main():
         rows = [r for r in stops if float(r["target"]) == target]
         ensure(sum(int(r["queries"]) for r in rows) == 8000, "stopping denominator")
         for r in rows:
-            work, hits, depth = records[r["policy"]]
+            work, hits, depth, _ = records[r["policy"]]
             mask = depth == int(r["expanded"])
             close(r["queries"], mask.sum(), "stop count")
             close(r["radius_recall"], hits[mask].mean() / 10, "stop recall")
             close(r["mean_distances"], work[mask].mean(), "stopping work")
+    cohorts = read_table(root / "cohorts.csv")
+    ensure(len(cohorts) == len(stops), "paired cohort count")
+    for target in (0.9, 0.95, 0.98):
+        choices = {s["family"]: signature(s) for s in locked if s["target"] == target}
+        group = [r for r in cohorts if float(r["target"]) == target]
+        adaptive = records[choices["adaptive"]]
+        fixed = records[choices["ef"]]
+        ensure(
+            sorted(int(r["expansions"]) for r in group)
+            == sorted(np.unique(adaptive[2])),
+            "all stopping cohorts covered",
+        )
+        for r in group:
+            ensure(
+                (r["adaptive"], r["fixed_ef"]) == (choices["adaptive"], choices["ef"]),
+                "cohort comparison policies",
+            )
+            mask = adaptive[2] == int(r["expansions"])
+            close(r["n"], mask.sum(), "paired cohort denominator")
+            close(r["share"], mask.mean(), "paired cohort share")
+            for prefix, (work, hits, _, elapsed) in (
+                ("adaptive", adaptive),
+                ("fixed_ef", fixed),
+            ):
+                close(r[prefix + "_recall"], np.mean(hits[mask]) / 10, "cohort recall")
+                close(r[prefix + "_distances"], np.mean(work[mask]), "cohort work")
+                close(
+                    r[prefix + "_median_us"], np.median(elapsed[mask]), "cohort latency"
+                )
     env = json.loads((root / "environment.json").read_text())
     ensure(
         env["search_threads"] == 1
         and env["custom"]["rows"] == env["faiss_graph"]["rows"] == 1_000_000,
         "build sizes and threads",
     )
+    topology = json.loads((root / "topology.json").read_text())
+    graph = topology["graph"]
+    tail = graph["exact_tail_ids"]
+    ensure(
+        graph == env["graph_structure"]
+        and graph["rows"] == graph["reachable_via_layers"] + len(tail),
+        "every indexed row must have a search path or be scored exactly",
+    )
+    ensure(
+        len(tail) == len(set(tail)) and all(0 <= i < 1_000_000 for i in tail),
+        "exact tail IDs",
+    )
+    probes = topology["direct_query_probes"]
+    ensure([r["row_id"] for r in probes] == tail, "each recovered row probed")
+    for r in probes:
+        ensure(
+            r["first_squared_distance"] == 0 and r["row_id"] in r["returned_ids"],
+            "direct retrieval of excluded row",
+        )
+    if args.data:
+        from topology import read_topology
+
+        expected = read_topology(args.data / "graph.bin")
+        ensure(
+            all(graph[k] == v for k, v in expected.items()),
+            "independent sparse-graph reachability",
+        )
+        for r in probes:
+            base = data[0]
+            ensure(
+                np.array_equal(base[r["row_id"]], base[r["returned_ids"][0]]),
+                "original vector recovery",
+            )
     ensure(
         (root / "REPORT.md").is_file() and (root / "holdout-frontier.svg").is_file(),
         "human-readable outputs",

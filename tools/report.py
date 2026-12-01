@@ -33,9 +33,18 @@ def observations(root, code):
 
 def save_table(path, rows):
     with path.open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+
+
+def cohort_metrics(batch):
+    ns = [[int(r[f"pass_{i}_ns"]) for i in range(1, 4)] for r in batch]
+    return (
+        np.mean([int(r["radius_hits"]) for r in batch]) / 10,
+        np.mean([int(r["distance_calls"]) for r in batch]),
+        np.median(np.median(ns, axis=1)) / 1000,
+    )
 
 
 def paired(first, second):
@@ -110,7 +119,10 @@ def figure(root, locked, summary):
     ax.grid(axis="both", alpha=0.2)
     ax.legend(fontsize=8, frameon=False, ncol=2)
     ax.spines[["top", "right"]].set_visible(False)
-    fig.savefig(root / "holdout-frontier.svg", metadata={"Date": None})
+    output = root / "holdout-frontier.svg"
+    fig.savefig(output, metadata={"Date": None})
+    output.write_text("\n".join(line.rstrip() for line in output.read_text().splitlines()) + "\n")
+    fig.savefig(root / "holdout-frontier.png", dpi=160, facecolor="white")
     plt.close(fig)
 
 
@@ -126,6 +138,7 @@ def main():
     cache = {code: observations(root, code) for code in summary}
     pairs = []
     stops = []
+    cohorts = []
     report = []
     report.extend(
         [
@@ -133,7 +146,7 @@ def main():
             "",
             (
                 "Each row uses a policy selected on 2,000 separate calibration queries. "
-                "Each graph searches all one million indexed descriptors. The held-out evaluation uses "
+                "Both graphs index the same one million descriptors. The held-out evaluation uses "
                 "8,000 official queries and three single-threaded timing passes."
             ),
             "",
@@ -167,8 +180,14 @@ def main():
                     }
                 )
         records = cache[key(adaptive)]
+        fixed_ef = cache[key(group["ef"])]
+        assert [r["query_id"] for r in records] == [r["query_id"] for r in fixed_ef]
         for depth in sorted({int(r["expansions"]) for r in records}):
-            subset = [r for r in records if int(r["expansions"]) == depth]
+            members = [
+                i for i, r in enumerate(records) if int(r["expansions"]) == depth
+            ]
+            subset = [records[i] for i in members]
+            peer = [fixed_ef[i] for i in members]
             stops.append(
                 {
                     "target": target,
@@ -184,15 +203,33 @@ def main():
                     ),
                 }
             )
+            ar, aw, at = cohort_metrics(subset)
+            fr, fw, ft = cohort_metrics(peer)
+            cohorts.append(
+                {
+                    "target": target,
+                    "adaptive": key(adaptive),
+                    "fixed_ef": key(group["ef"]),
+                    "expansions": depth,
+                    "n": len(members),
+                    "share": len(members) / len(records),
+                    "adaptive_recall": ar,
+                    "fixed_ef_recall": fr,
+                    "adaptive_distances": aw,
+                    "fixed_ef_distances": fw,
+                    "adaptive_median_us": at,
+                    "fixed_ef_median_us": ft,
+                }
+            )
     total = env["custom"]["graph_bytes"] + env["custom"]["descriptor_bytes"]
     report.extend(
         [
             "",
             "## Build and exact-search reference",
             "",
-            f"- Custom graph plus descriptors: {total / 2**20:.1f} MiB. Graph construction took {env['custom']['build_seconds']:.1f} seconds.",
+            f"- The custom graph and its descriptors occupy {total / 2**20:.1f} MiB. Graph construction took {env['custom']['build_seconds']:.1f} seconds.",
             (
-                f"- Faiss graph with float32 descriptors: {env['faiss_graph']['index_bytes_including_vectors'] / 2**20:.1f} MiB. "
+                f"- The Faiss index with float32 descriptors occupies {env['faiss_graph']['index_bytes_including_vectors'] / 2**20:.1f} MiB. "
                 f"Construction took {env['faiss_graph']['build_seconds']:.1f} seconds."
             ),
             (
@@ -200,11 +237,17 @@ def main():
                 f"The fixed 200-query latency sample had a median of {exact['median_us'] / 1000:.2f} ms and a p95 of {exact['p95_us'] / 1000:.2f} ms."
             ),
             (
-                f"- Host: {env['processor']}, {env['search_threads']} search thread. Size is serialized index plus stored descriptors. "
+                f"- Measurements used {env['search_threads']} search thread on {env['processor']}. Size includes the serialized index and stored descriptors. "
                 "Shared libraries, process overhead and reusable query scratch are additional."
             ),
             "",
             f"Separate warmed processes added {env['memory_probe']['custom']['rss_increment_bytes'] / 2**20:.1f} MiB of resident memory for the custom graph and {env['memory_probe']['faiss']['rss_increment_bytes'] / 2**20:.1f} MiB for Faiss. The measurements include query scratch, result buffers and allocator effects after 128 warm-up queries.",
+            "",
+            (
+                f"Directed traversal across the layers reaches {env['graph_structure']['reachable_via_layers']:,} indexed rows. "
+                f"The remaining {len(env['graph_structure']['exact_tail_ids'])} rows are scored directly on every sealed-index query. "
+                "The [topology report](topology.json) lists every affected row and its self-query outcome."
+            ),
             "",
             "## When does adaptivity help?",
             "",
@@ -227,8 +270,30 @@ def main():
     report.extend(
         [
             "",
+            "## Which queries used less work?",
+            "",
             (
-                "[Query stopping depths](stopping.csv) · [Paired intervals](paired.csv) · "
+                "For the 98% target, the adaptive stopping depth groups the same held-out queries "
+                "for both policies. Depth is known after running the adaptive policy. The table shows "
+                "where it saved distance calculations and where it spent extra work."
+            ),
+            "",
+            "| Expansions | Queries | Adaptive recall | Fixed ef recall | Adaptive distances | Fixed ef distances | Adaptive median µs | Fixed ef median µs |",
+            "|---:|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+    )
+    for row in (r for r in cohorts if r["target"] == 0.98):
+        report.append(
+            f"| {row['expansions']} | {row['n']:,} | {row['adaptive_recall']:.2%} | "
+            f"{row['fixed_ef_recall']:.2%} | {row['adaptive_distances']:,.0f} | "
+            f"{row['fixed_ef_distances']:,.0f} | {row['adaptive_median_us']:.1f} | "
+            f"{row['fixed_ef_median_us']:.1f} |"
+        )
+    report.extend(
+        [
+            "",
+            (
+                "[Query stopping depths](stopping.csv) · [Costs within each cohort](cohorts.csv) · [Paired intervals](paired.csv) · "
                 "[All calibration settings](validation.csv) · [Holdout observations](observations/)"
             ),
             "",
@@ -237,6 +302,7 @@ def main():
     (root / "REPORT.md").write_text("\n".join(report))
     save_table(root / "paired.csv", pairs)
     save_table(root / "stopping.csv", stops)
+    save_table(root / "cohorts.csv", cohorts)
     figure(root, locked, summary)
 
 

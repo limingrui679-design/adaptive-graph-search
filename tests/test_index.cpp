@@ -83,6 +83,31 @@ int main() {
         rejects([&] { Graph::load(c, file.string()); });
         std::filesystem::remove(file);
     }
+    // Sparse, directed graphs can contain rows the search could never reach from above.
+    bool exercised_tail = false;
+    for (unsigned seed = 1; seed <= 8 && !exercised_tail; ++seed) {
+        std::mt19937 gen(seed);
+        Corpus sparse{8, std::vector<std::uint8_t>(320 * 8)};
+        for (auto& v : sparse.bytes)
+            v = static_cast<std::uint8_t>(gen());
+        Graph thin(sparse, 2, 4, seed);
+        Scratch sw(sparse.size());
+        for (std::size_t i = 0; i < sparse.size(); ++i)
+            thin.insert_next(sw);
+        thin.seal();
+        const auto st = thin.statistics();
+        require(st.reachable_via_layers + thin.exact_tail().size() == thin.size(),
+                "sealed coverage");
+        for (auto id : thin.exact_tail()) {
+            exercised_tail = true;
+            auto nearest = thin.search(sparse.row(id), 1, {Mode::fixed_ef, 3}, sw);
+            require(nearest.hits.front() == Hit{0, id}, "unreachable row scored exactly");
+        }
+        auto full = thin.search(sparse.row(17), thin.size(), {Mode::fixed_ef, thin.size()}, sw);
+        require(full.hits == oracle(sparse, sparse.row(17), thin.size(), thin.size()),
+                "small component fallback");
+    }
+    require(exercised_tail, "fixture must expose an unreachable row");
     Corpus ties{1, {0, 0, 2, 2, 4, 6, 8, 10}};
     Graph graph(ties, 4, 12, 2);
     Scratch w(ties.size());

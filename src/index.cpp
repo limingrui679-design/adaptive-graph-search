@@ -172,6 +172,8 @@ void Graph::add_reciprocal(Id target, Id incoming, unsigned layer, Scratch& w) {
     set_links(target, layer, w.selected);
 }
 void Graph::insert_next(Scratch& w) {
+    if (sealed_)
+        throw std::logic_error("cannot insert into a sealed index");
     if (w.seen.size() != data_.size() || count_ >= data_.size())
         throw std::out_of_range("invalid insertion");
     unsigned level = 0;
@@ -259,15 +261,41 @@ QueryResult Graph::search(const std::uint8_t* q, unsigned k, Policy policy, Scra
             previous.swap(current);
         }
     }
-    std::sort(w.best.begin(), w.best.end());
-    if (w.best.size() < k)
-        throw std::runtime_error("reachable component did not yield k neighbors");
-    if (w.best.size() > k)
+    // Complete the requested result when a small directed component runs out of candidates.
+    if (w.best.size() < k) {
+        w.best.clear();
+        for (Id id = 0; id < count_; ++id)
+            keep(w.best, {measure(q, id, w), id}, k);
+        std::sort(w.best.begin(), w.best.end());
+    } else {
+        std::sort(w.best.begin(), w.best.end());
         w.best.resize(k);
+        // Directed pruning can leave a descriptor unreachable even after descending all levels.
+        // The sealed index scores precisely that small set for every query.
+        for (Id id : exact_tail_) {
+            Hit h{measure(q, id, w), id};
+            if (h < w.best.back()) {
+                auto position = std::lower_bound(w.best.begin(), w.best.end(), h);
+                w.best.insert(position, h);
+                w.best.pop_back();
+            }
+        }
+    }
     return {w.best, w.calls, w.expanded};
 }
 
+void Graph::seal() {
+    if (sealed_)
+        return;
+    if (!count_)
+        throw std::logic_error("cannot seal an empty index");
+    sealed_statistics_ = analyze_reachability(&exact_tail_);
+    sealed_ = true;
+}
 GraphStatistics Graph::statistics() const {
+    return sealed_ ? sealed_statistics_ : analyze_reachability(nullptr);
+}
+GraphStatistics Graph::analyze_reachability(std::vector<Id>* missed) const {
     if (!count_)
         return {0, 0, 0, 0};
     std::vector<unsigned char> incoming(count_, 0), visited(count_, 0);
@@ -298,6 +326,12 @@ GraphStatistics Graph::statistics() const {
     // Every node reached on an upper level can descend to itself at the next level.
     for (int layer = static_cast<int>(max_level_); layer >= 0; --layer)
         expand(layer);
+    if (missed) {
+        missed->clear();
+        for (Id id = 0; id < count_; ++id)
+            if (!visited[id])
+                missed->push_back(id);
+    }
     return {edges, base_reach, static_cast<Id>(std::count(incoming.begin(), incoming.end(), 0)),
             static_cast<Id>(reachable.size())};
 }
@@ -388,6 +422,7 @@ Graph Graph::load(const Corpus& data, const std::string& path) {
     if (s.peek() != std::istream::traits_type::eof())
         throw std::runtime_error("unexpected trailing bytes");
     g.verify();
+    g.seal();
     return g;
 }
 } // namespace ann

@@ -2,7 +2,7 @@
   "M": 16,
   "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
   "custom": {
-    "build_seconds": 87.937774875,
+    "build_seconds": 86.35304175,
     "descriptor_bytes": 128000000,
     "graph_bytes": 138344132,
     "max_layer": 4,
@@ -13,30 +13,39 @@
   "faiss": "1.13.2",
   "faiss_build_options": "OPTIMIZE NEON",
   "faiss_graph": {
-    "build_seconds": 269.8103294998873,
+    "build_seconds": 266.30518699996173,
     "index_bytes_including_vectors": 656258362,
     "rows": 1000000
   },
   "graph_structure": {
     "base_edges": 18182689,
+    "exact_tail_ids": [
+      511,
+      8875,
+      100770,
+      102264,
+      130979,
+      413567
+    ],
     "reachable_from_base_entry": 487375,
+    "reachable_via_layers": 999994,
     "rows": 1000000,
     "zero_incoming_at_base": 7
   },
   "machine": "arm64",
   "memory_probe": {
     "custom": {
-      "process_peak_bytes": 320471040,
-      "rss_after_bytes": 320471040,
-      "rss_before_bytes": 47513600,
-      "rss_increment_bytes": 272957440,
+      "process_peak_bytes": 331104256,
+      "rss_after_bytes": 331104256,
+      "rss_before_bytes": 48005120,
+      "rss_increment_bytes": 283099136,
       "warm_queries": 128
     },
     "faiss": {
-      "process_peak_bytes": 716292096,
-      "rss_after_bytes": 716292096,
-      "rss_before_bytes": 48496640,
-      "rss_increment_bytes": 667795456,
+      "process_peak_bytes": 714768384,
+      "rss_after_bytes": 714768384,
+      "rss_before_bytes": 47972352,
+      "rss_increment_bytes": 666796032,
       "warm_queries": 128
     }
   },

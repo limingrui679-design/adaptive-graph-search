@@ -1,0 +1,121 @@
+{
+  "direct_query_probes": [
+    {
+      "distance_evaluations": 569,
+      "first_squared_distance": 0,
+      "returned_ids": [
+        511,
+        2046,
+        441496,
+        729769,
+        690876,
+        830847,
+        295293,
+        588659,
+        332764,
+        306415
+      ],
+      "row_id": 511
+    },
+    {
+      "distance_evaluations": 397,
+      "first_squared_distance": 0,
+      "returned_ids": [
+        8875,
+        476010,
+        56321,
+        559340,
+        385539,
+        807920,
+        495234,
+        73724,
+        412307,
+        37964
+      ],
+      "row_id": 8875
+    },
+    {
+      "distance_evaluations": 365,
+      "first_squared_distance": 0,
+      "returned_ids": [
+        100770,
+        508552,
+        828787,
+        114972,
+        372522,
+        97932,
+        328267,
+        66828,
+        902322,
+        808568
+      ],
+      "row_id": 100770
+    },
+    {
+      "distance_evaluations": 220,
+      "first_squared_distance": 0,
+      "returned_ids": [
+        102264,
+        794477,
+        949247,
+        848211,
+        568983,
+        793189,
+        638763,
+        849866,
+        422241,
+        655524
+      ],
+      "row_id": 102264
+    },
+    {
+      "distance_evaluations": 507,
+      "first_squared_distance": 0,
+      "returned_ids": [
+        130979,
+        131100,
+        130934,
+        76791,
+        121965,
+        104890,
+        89134,
+        400595,
+        68315,
+        352507
+      ],
+      "row_id": 130979
+    },
+    {
+      "distance_evaluations": 390,
+      "first_squared_distance": 0,
+      "returned_ids": [
+        413567,
+        795867,
+        796232,
+        859546,
+        399161,
+        713297,
+        399520,
+        402689,
+        982596,
+        705197
+      ],
+      "row_id": 413567
+    }
+  ],
+  "graph": {
+    "base_edges": 18182689,
+    "exact_tail_ids": [
+      511,
+      8875,
+      100770,
+      102264,
+      130979,
+      413567
+    ],
+    "reachable_from_base_entry": 487375,
+    "reachable_via_layers": 999994,
+    "rows": 1000000,
+    "zero_incoming_at_base": 7
+  }
+}

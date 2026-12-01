@@ -39,7 +39,16 @@ int run(int argc, char** argv) {
         std::cout << "{\"rows\":" << graph.size() << ",\"base_edges\":" << stats.base_edges
                   << ",\"reachable_from_base_entry\":" << stats.reached_from_entry
                   << ",\"zero_incoming_at_base\":" << stats.zero_incoming
-                  << ",\"reachable_via_layers\":" << stats.reachable_via_layers << "}\n";
+                  << ",\"reachable_via_layers\":" << stats.reachable_via_layers
+                  << ",\"exact_tail_ids\":[";
+        bool first = true;
+        for (auto id : graph.exact_tail()) {
+            if (!first)
+                std::cout << ',';
+            std::cout << id;
+            first = false;
+        }
+        std::cout << "]}\n";
         return 0;
     }
     if (command == "build" && argc == 7) {
@@ -52,6 +61,7 @@ int run(int argc, char** argv) {
             if ((i + 1) % 50000 == 0)
                 std::cerr << "indexed " << i + 1 << '/' << corpus.size() << '\n';
         }
+        graph.seal();
         const double elapsed = std::chrono::duration<double>(Clock::now() - start).count();
         graph.verify();
         const std::string temporary = std::string(argv[3]) + ".partial";

@@ -6,9 +6,17 @@ rule that can assign different amounts of work to different image descriptors.
 It compares that rule with fixed search widths, fixed expansion budgets,
 a gap-only ablation, Faiss HNSWFlat and exact search on SIFT1M.
 
-[Results and paired comparisons](results/REPORT.md) · [Experiment protocol](PROTOCOL.md) · [Per-query observations](results/observations/)
+At the 98% target, adaptive stopping recovered 98.14% of the ten nearest
+neighbors on 8,000 held-out queries. Fixed HNSW on the same graph recovered
+98.17%. The adaptive policy used 1,789 distance calculations per query on
+average to the fixed policy's 1,932. Fixed HNSW had the lower p95 latency,
+178 µs versus 341 µs. The trade-off varied by query. On the 2,726 that
+used the full adaptive budget, adaptive recall reached 97.92% against 96.13%
+for fixed HNSW, at about twice its median latency on those same queries.
 
-![Held-out SIFT1M recall versus mean distance evaluations for the registered search policies](results/holdout-frontier.svg)
+[Results and paired comparisons](results/REPORT.md) · [Experiment protocol](PROTOCOL.md) · [Per-query observations](results/observations/) · [Release verification](REVIEW.md)
+
+![Held-out SIFT1M recall versus mean distance evaluations for the registered search policies](results/holdout-frontier.png)
 
 ## How the search works
 
@@ -16,7 +24,7 @@ Insertion samples a level, descends greedily, searches for possible neighbors
 and prunes redundant edges by distance. The base layer has room for twice as
 many links as the upper layers. The representation packs adjacency in
 contiguous arrays. SIFT's descriptor components are integers that round-trip
-exactly through one byte; the query distance uses an exact 32-bit sum of
+exactly through one byte. The query distance uses an exact 32-bit sum of
 squares. A portable implementation and an ARM NEON kernel use the same distance.
 
 A query descends the hierarchy and opens a best-first search on its base
@@ -25,6 +33,11 @@ the distance to the closest queued candidate. When the winners remain stable
 and that candidate lies sufficiently beyond the tenth neighbor, it stops.
 Other queries keep their frontier and continue exploring. The held-out
 experiment measures the errors this shortcut introduces.
+
+Pruning directed edges can leave a descriptor outside every path from the
+entry point. When construction finishes, the engine finds these descriptors
+and includes their exact distances in each search. An independent traversal
+and individual self-queries check the repair.
 
 ## Run it
 
@@ -45,17 +58,21 @@ python -m pip install -r requirements-benchmark.txt
 python tools/reproduce.py ./data
 ```
 
-The runner prints the new report directory. To check the committed measurements
-without rebuilding the indexes, install NumPy and run:
+The runner prints the new report directory. The following command checks the
+committed measurements using NumPy alone.
 
 ```sh
 python tools/verify.py results
 ```
 
-To check every returned neighbor against the original descriptors as well:
+To audit the committed results against the original descriptors, prepare the same
+corpus and graph. A complete benchmark run already produces both. The auditor
+also uses SciPy to traverse the graph independently.
 
 ```sh
+make all
 python tools/prepare.py ./data
+build/ann build data/base.u8 data/graph.bin 16 80 731
 python tools/verify.py results --data ./data
 ```
 
@@ -76,7 +93,7 @@ described by Malkov and Yashunin. The adaptive stopping policy, graph storage,
 evaluation code and validation split are implemented here. The independent
 index baseline uses Faiss 1.13.2. Development and benchmark tooling were
 prepared with Codex assistance. This repository distributes code and derived
-measurements; the original descriptors are available from the benchmark publisher.
+measurements. The original descriptors are available from the benchmark publisher.
 
 - [HNSW paper](https://arxiv.org/abs/1603.09320)
 - [ANN-Benchmarks and the SIFT1M corpus](https://github.com/erikbern/ann-benchmarks#data-sets)

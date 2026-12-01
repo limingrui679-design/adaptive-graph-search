@@ -9,8 +9,8 @@
   "max_squared_radius_error": 0.0,
   "mean_distances": 1000000.0,
   "mean_expansions": null,
-  "median_us": 14505.729,
-  "p95_us": 15488.7292,
+  "median_us": 17978.4375,
+  "p95_us": 23779.63569999998,
   "queries": 200,
   "radius_recall": 1.0
 }

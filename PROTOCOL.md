@@ -65,3 +65,14 @@ and distance-work differences. Reserve matched-recall performance comparisons
 for absolute holdout recall gaps of at most 0.002. Publish every preselected
 operating point, including target misses. Validate artifact summaries from the
 per-query results separately from the timed run.
+
+## Corpus-only structural audit and repair
+
+After the initial experiment, a traversal of every permitted downward path found
+six database rows outside the reachable graph. The repair is deterministic and
+uses only indexed descriptors. Sealing an index records inaccessible rows and
+adds their exact distances to every query. A depleted component that yields
+fewer than the requested number of answers triggers an exhaustive cardinality
+fallback. The six checks count toward both work and latency. Calibration targets,
+threshold grids, baseline builds and query splits follow the original protocol.
+The reported final timings cover the repaired implementation.
