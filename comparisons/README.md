@@ -6,6 +6,18 @@ The benchmark measures Facebook Research’s Faiss HNSWFlat alongside the native
 
 [Checkpoint latency experiment](CHECKPOINT_TIMING.md) compares the two native implementations on matched queries, with the fixed-width search as a control.
 
+### Continue the same search
+
+Compare each adaptive stop to the same fixed-expansion path continued to its published budget of 192. Both released gap settings use the same index, holdout and top-ten radius. Record changes in neighbour IDs separately from gains in radius recall. Stopping depth is an observed outcome of each query. The replay gives a retrospective cost and benefit of additional search.
+
+```sh
+make all
+python -m comparisons.continue_search data /tmp/full-budget.csv.gz
+python -m comparisons.stopping_cost --reference /tmp/full-budget.csv.gz
+```
+
+The first command-line module checks the fixed prefixes against all 16,000 archived adaptive results, then rescans the returned descriptors to score the 8,000 full-budget results. Use a fresh output path. Compare its decompressed CSV with [the published rows](fixed-192-continuation.csv.gz). The second module reconstructs [the aggregate table](stopping-cost.csv) from per-query records. Omit `--reference` to check the published archive.
+
 ## Result
 
 At 98% target recall, under a 400 µs validation p95 ceiling, the adaptive setting qualified and returned 98.14% recall at 341.1 µs. Native fixed-width search reached 98.17% at 177.8 µs. The adaptive rule examined fewer distances, while fixed-width had the better tail latency. Faiss at width 128 returned 98.41% at 542.7 µs on this hardware.

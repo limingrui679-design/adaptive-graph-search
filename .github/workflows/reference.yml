@@ -16,3 +16,7 @@ jobs:
         run: |
           python -m comparisons.timing_report
           python -m comparisons.timing_report comparisons/checkpoint-timing-80
+      - name: Reconstruct the cost of early stopping
+        run: |
+          python -m comparisons.stopping_cost > "$RUNNER_TEMP/stopping-cost.csv"
+          diff -u comparisons/stopping-cost.csv "$RUNNER_TEMP/stopping-cost.csv"
