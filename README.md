@@ -51,6 +51,8 @@ Does the constant-time checkpoint make a whole query faster? On an Apple M4, alt
 
 **What does stopping early cost?** We replayed each adaptive query to its observed stopping depth with a fixed-expansion search, checked the ten IDs and both work counters, then ran that search through 192 expansions. At gap 0.16, continuation recovered 683 extra neighbours within the exact top-ten radius on 575 of 8,000 queries (+0.854 percentage points of recall), costing 7,023,294 more distance calculations. At gap 0 it recovered 2,285 neighbours on 1,427 queries (+2.856 points) at 9,355,462 more calculations. The [per-depth table](comparisons/stopping-cost.csv) reports changes in the returned IDs separately from gains in radius recall and gives the common full-budget reference for both settings. [Query-level IDs and costs](comparisons/fixed-192-continuation.csv.gz) · [Reproduction](comparisons/README.md#continue-the-same-search)
 
+The same parameters were tested on an independent [UCI handwritten-digit corpus](comparisons/optdigits/README.md). Across 1,797 held-out digit queries, the gap-0.16 rule returned 17,961 of 17,970 possible radius hits at 239 distance calls per query. The fixed HNSW baseline returned all 17,970 at 534 calls per query.
+
 ## Run it
 
 A C++20 compiler and Make are sufficient for core tests.
