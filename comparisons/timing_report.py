@@ -28,6 +28,7 @@ ROUNDS = 8
 SEED = 20261203
 WARM = 256
 N_QUERIES = 8000
+SHORT_BLOCK = 80
 ROW = struct.Struct("<13Q")  # ID, ten ranked neighbours, distance calls, expansions
 
 
@@ -61,6 +62,11 @@ def query_order(ids, rep, case):
     rng = random.Random(SEED + 100 * rep + list(CASES).index(case))
     rng.shuffle(order)
     return order
+
+
+def measurement_order(first, chunk):
+    second = "counter" if first == "sort" else "sort"
+    return (second, first) if chunk % 2 else (first, second)
 
 
 def archived(case):
@@ -105,6 +111,16 @@ def table(columns, rows):
 
 def reports(folder):
     manifest = json.loads((folder / "run.json").read_text())
+    source = json.loads((ROOT / "results/source.json").read_text())
+    for split in ("validation", "test"):
+        if (
+            manifest["input_sha256"][split + ".ids"]
+            != source["sha256_" + split + "_ids"]
+        ):
+            raise ValueError(f"Unexpected {split} split")
+    block_size = manifest.get("block_size", N_QUERIES)
+    if block_size not in (N_QUERIES, SHORT_BLOCK):
+        raise ValueError("Unexpected crossover block size")
     raw = folder / "queries.csv.gz"
     if (
         manifest["revisions"] != REVISIONS
@@ -120,6 +136,7 @@ def reports(folder):
         fingerprints[case] = h.hexdigest()
 
     passes = []
+    order_deltas = {case: {version: [] for version in REVISIONS} for case in CASES}
     with gzip.open(raw, "rt") as src:
         data = csv.DictReader(src)
         groups = groupby(data, key=lambda r: (int(r["round"]), r["case"]))
@@ -132,15 +149,18 @@ def reports(folder):
                     f"Output fingerprint disagrees with reference at {key}"
                 )
             old, new = [], []
-            for row, expected in zip(
-                rows, query_order(references[case], rep, case), strict=True
-            ):
-                if int(row["query_id"]) != expected or row["first"] != first:
+            strata = {version: ([], []) for version in REVISIONS}
+            pairs = zip(rows, query_order(references[case], rep, case), strict=True)
+            for i, (row, expected) in enumerate(pairs):
+                leading, _ = measurement_order(first, i // block_size)
+                if int(row["query_id"]) != expected or row["first"] != leading:
                     raise ValueError(
                         f"Unexpected measurement order at {key}/{expected}"
                     )
                 old.append(int(row["sort_ns"]))
                 new.append(int(row["counter_ns"]))
+                strata[leading][0].append(old[-1])
+                strata[leading][1].append(new[-1])
             if min(old) <= 0 or min(new) <= 0:
                 raise ValueError("Nonpositive query time")
             old.sort()
@@ -151,16 +171,20 @@ def reports(folder):
                 b = percentile(new, quantile) / 1000.0
                 values.extend((a, b, 100.0 * (b / a - 1.0)))
             passes.append(PairedRound(rep, case, first, *values))
+            for version, (old_stratum, new_stratum) in strata.items():
+                if old_stratum:
+                    old_tail = percentile(sorted(old_stratum), 95)
+                    new_tail = percentile(sorted(new_stratum), 95)
+                    order_deltas[case][version].append(
+                        100.0 * (new_tail / old_tail - 1)
+                    )
 
     summary = []
     percentiles = PairedRound._fields[3:]
     for case in CASES:
         rows = [r for r in passes if r.case == case]
         changes = [r.paired_p95_change_pct for r in rows]
-        by_order = [
-            median(r.paired_p95_change_pct for r in rows if r.first == version)
-            for version in REVISIONS
-        ]
+        by_order = [median(order_deltas[case][version]) for version in REVISIONS]
         summary.append(
             (
                 case,

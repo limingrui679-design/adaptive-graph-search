@@ -101,7 +101,9 @@ class NativeGraph:
             raise ValueError(
                 "queries must be a byte matrix matching the indexed dimension"
             )
-        self.lib = ct.CDLL(str(library if library is not None else ROOT / "build" / "libags.so"))
+        if library is None:
+            library = ROOT / "build" / "libags.so"
+        self.lib = ct.CDLL(str(library))
         ptr = ct.c_void_p
         self.lib.ags_open.argtypes = (ct.c_char_p, ct.c_char_p)
         self.lib.ags_open.restype = ptr

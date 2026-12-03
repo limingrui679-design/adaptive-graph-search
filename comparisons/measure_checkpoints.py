@@ -23,13 +23,16 @@ import numpy as np
 
 from .timing_report import (
     CASES,
+    N_QUERIES,
     REVISIONS,
     ROOT,
     SEED,
+    SHORT_BLOCK,
     WARM,
     archived,
     blocks,
     digest_file,
+    measurement_order,
     query_order,
     reports,
 )
@@ -56,18 +59,23 @@ def build_libraries(work, compiler):
     return libs
 
 
-def timed_block(graph, case, order, warm, expected):
+def warm_search(graph, case, warm):
     family, budget, gap = CASES[case]
     query = graph.bind({"family": family, "budget": budget, "gap": gap})
     for qid in warm:
         query(qid)
-    times = np.empty(len(order), dtype=np.int64)
-    received = np.empty((len(order), 13), dtype="<u8")
+    return query
+
+
+def collect(query, order, times, received):
     for i, qid in enumerate(order):
         neighbors, times[i], calls, expansions = query(qid)
         received[i, 0] = qid
         received[i, 1:11] = neighbors
         received[i, 11:] = calls, expansions
+
+
+def check_outputs(received, expected, case, order):
     # All storage, comparisons and hashing happen outside the existing native-call timer.
     if not np.array_equal(received, expected):
         i = int(np.flatnonzero(np.any(received != expected, axis=1))[0])
@@ -75,7 +83,33 @@ def timed_block(graph, case, order, warm, expected):
             f"Published neighbours or search work differ for {case}, query {order[i]}"
         )
     canonical = received[np.argsort(order)]
-    return times, hashlib.sha256(canonical.tobytes()).hexdigest()
+    return hashlib.sha256(canonical.tobytes()).hexdigest()
+
+
+def measure_pair(graphs, case, order, warm, expected, first, block_size):
+    times = {v: np.empty(len(order), dtype=np.int64) for v in REVISIONS}
+    received = {v: np.empty((len(order), 13), dtype="<u8") for v in REVISIONS}
+    if block_size == len(order):
+        # In the original protocol each handle is warmed just before its full pass.
+        for version in measurement_order(first, 0):
+            search = warm_search(graphs[version], case, warm)
+            collect(search, order, times[version], received[version])
+    else:
+        searches = {
+            v: warm_search(graphs[v], case, warm) for v in measurement_order(first, 0)
+        }
+        for chunk, start in enumerate(range(0, len(order), block_size)):
+            interval = slice(start, start + block_size)
+            for version in measurement_order(first, chunk):
+                collect(
+                    searches[version],
+                    order[interval],
+                    times[version][interval],
+                    received[version][interval],
+                )
+    return times, {
+        v: check_outputs(received[v], expected, case, order) for v in REVISIONS
+    }
 
 
 def cpu_description():
@@ -90,7 +124,7 @@ def cpu_description():
     return platform.machine()
 
 
-def measure(data, out):
+def measure(data, out, block_size=N_QUERIES):
     if out.exists():
         raise FileExistsError(f"Choose a new output directory: {out}")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -116,6 +150,9 @@ def measure(data, out):
         libraries = build_libraries(Path(build), compiler)
         manifest = {
             "revisions": REVISIONS,
+            "block_size": block_size,
+            "warmup_queries_per_arm": WARM,
+            "seed": SEED,
             "input_sha256": hashes,
             "compiler": subprocess.check_output(
                 [*compiler, "--version"], text=True
@@ -149,24 +186,26 @@ def measure(data, out):
                 allocation = list(REVISIONS)
                 if (rep - 1) // 2 % 2:
                     allocation.reverse()
-                times, digests = {}, {}
                 with ExitStack() as stack:
                     graphs = {}
                     for version in allocation:
                         graph = NativeGraph(data, queries, library=libraries[version])
                         stack.callback(graph.close)
                         graphs[version] = graph
-                    second = "counter" if first == "sort" else "sort"
-                    for version in (first, second):
-                        times[version], digests[version] = timed_block(
-                            graphs[version], case, order, warm, expected
-                        )
+                    times, digests = measure_pair(
+                        graphs, case, order, warm, expected, first, block_size
+                    )
                 manifest["output_digests"][f"{rep}/{case}"] = digests
                 writer.writerows(
-                    (rep, case, first, qid, a, b)
-                    for qid, a, b in zip(
-                        order, times["sort"], times["counter"], strict=True
+                    (
+                        rep,
+                        case,
+                        measurement_order(first, i // block_size)[0],
+                        qid,
+                        times["sort"][i],
+                        times["counter"][i],
                     )
+                    for i, qid in enumerate(order)
                 )
                 print(f"Verified both builds for round {rep}, {case}", flush=True)
         manifest["query_times_sha256"] = digest_file(raw)
@@ -186,5 +225,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "out", type=Path, help="new directory for the raw and summarized timings"
     )
+    parser.add_argument(
+        "--block-size", type=int, choices=(N_QUERIES, SHORT_BLOCK), default=N_QUERIES
+    )
     args = parser.parse_args()
-    measure(args.data, args.out)
+    measure(args.data, args.out, args.block_size)
