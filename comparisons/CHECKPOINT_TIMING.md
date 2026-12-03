@@ -9,6 +9,12 @@
 - Compare the two block p95 values within each round. Report the median percentage change, all eight paired changes, and the medians for each measurement order. The percentile uses linear interpolation. Also report p50 and the fixed-HNSW control. A percentage below zero means lower latency with the counter build.
 - Interpret variation across these repeated passes as timing variation on one machine. The 8,000 distinct queries are reused across rounds. New hardware produces new latency observations. CI checks the published output fingerprints and reconstructs the summary from the original measurements.
 
+## Interleaved follow-up
+
+The eight full-pass pairs yielded opposite median directions across the two adaptive settings, and the fixed-search control differed by 21.0% at p95. To reduce the time between matching measurements, repeat the same three settings, eight rounds, compiler, query permutations, corpus and reference-output checks on the same machine. Start each round by warming both handles with the same 256 validation queries. Split its held-out sequence into 100 consecutive groups of 80. Both builds process each group before the next begins. Alternate which build is first at every group and keep the original round's opening order. Each build now goes first for exactly 4,000 queries per setting and round.
+
+Keep the original full-pass measurements. Use the same paired round-level p95 summary for the follow-up. Also compute p95 separately on the matched queries in each measurement order within each round. Report the median of those order-specific paired changes. Publish all rounds and the unchanged fixed-search control under both schedules.
+
 ## Reproduce the comparison
 
 Use a clone containing both pinned revisions. The [benchmark setup](../README.md#run-it) prepares `data/base.u8`, `data/queries.u8`, the validation and test ID files, and the sealed `data/graph.bin`. The measurement command builds both shared libraries in temporary directories. Choose a fresh output directory for each machine or session.
