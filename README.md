@@ -47,6 +47,8 @@ The adaptive search can stop once its nearest neighbours have stabilised and the
 
 On the 8,000 held-out SIFT1M queries, both tested gaps (0 and 0.16) reproduced every ordered neighbour ID, distance-call count and expansion count from the archived implementation. That is 160,000 matching ID positions across 16,000 runs on the same 8,000 queries. With the corpus and graph built as below, run `python -m comparisons.checkpoint_replay ./data`. [Query replay results](comparisons/checkpoint-replay.csv) · [Verification code](comparisons/checkpoint_replay.py)
 
+Does the constant-time checkpoint make a whole query faster? On an Apple M4, alternating the two builds every 80 queries gave a 0.51% higher p95 latency at gap 0 and a 1.50% lower p95 at gap 0.16. The fixed-width control differed by 1.06%. Running a whole pass per build reversed the direction for both adaptive settings. These experiments establish matching search results and leave the end-to-end speed advantage open. [Paired timing experiment and raw measurements](comparisons/CHECKPOINT_TIMING.md)
+
 ## Run it
 
 A C++20 compiler and Make are sufficient for core tests.

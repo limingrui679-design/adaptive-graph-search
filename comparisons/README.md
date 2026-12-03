@@ -4,6 +4,8 @@ The benchmark measures Facebook Research’s Faiss HNSWFlat alongside the native
 
 [Measured comparison](results.csv) · [Implementation](benchmark.py)
 
+[Checkpoint latency experiment](CHECKPOINT_TIMING.md) compares the two native implementations on matched queries, with the fixed-width search as a control.
+
 ## Result
 
 At 98% target recall, under a 400 µs validation p95 ceiling, the adaptive setting qualified and returned 98.14% recall at 341.1 µs. Native fixed-width search reached 98.17% at 177.8 µs. The adaptive rule examined fewer distances, while fixed-width had the better tail latency. Faiss at width 128 returned 98.41% at 542.7 µs on this hardware.

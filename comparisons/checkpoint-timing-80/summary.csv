@@ -1,0 +1,4 @@
+case,distinct_queries,pairs,sort_p50_us,counter_p50_us,paired_p50_change_pct,sort_p95_us,counter_p95_us,paired_p95_change_pct,min_p95_change_pct,max_p95_change_pct,faster_p95_pairs,p95_change_sort_first_pct,p95_change_counter_first_pct
+adaptive-192-0,8000,8,197.3023,196.0312,-1.5878,715.8764,698.1905,0.5081,-17.5079,4.5448,3,0.4444,-0.4233
+adaptive-192-0.16,8000,8,225.3332,223.8750,-1.1876,629.0458,614.8318,-1.4971,-6.7992,1.9950,6,-0.4268,-3.8150
+ef-64-0,8000,8,110.6665,109.3023,-0.8449,254.6261,256.2415,1.0562,-1.0091,8.0962,3,3.6323,2.0161

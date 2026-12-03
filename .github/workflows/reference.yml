@@ -12,3 +12,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m comparisons.check
+      - name: Verify both timing schedules against archived search outputs
+        run: |
+          python -m comparisons.timing_report
+          python -m comparisons.timing_report comparisons/checkpoint-timing-80

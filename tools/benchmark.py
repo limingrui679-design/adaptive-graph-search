@@ -88,7 +88,7 @@ def select(rows):
 
 
 class NativeGraph:
-    def __init__(self, root, queries):
+    def __init__(self, root, queries, *, library=None):
         self.queries = np.ascontiguousarray(queries)
         with (root / "base.u8").open("rb") as stream:
             header = np.fromfile(stream, dtype="<u4", count=2)
@@ -101,7 +101,9 @@ class NativeGraph:
             raise ValueError(
                 "queries must be a byte matrix matching the indexed dimension"
             )
-        self.lib = ct.CDLL(str(ROOT / "build" / "libags.so"))
+        if library is None:
+            library = ROOT / "build" / "libags.so"
+        self.lib = ct.CDLL(str(library))
         ptr = ct.c_void_p
         self.lib.ags_open.argtypes = (ct.c_char_p, ct.c_char_p)
         self.lib.ags_open.restype = ptr
