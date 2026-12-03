@@ -12,3 +12,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m comparisons.check
+      - name: Verify paired latency observations and archived search outputs
+        run: python -m comparisons.timing_report

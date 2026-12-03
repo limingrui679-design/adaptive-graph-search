@@ -8,3 +8,14 @@
 - Check each block's ordered neighbours, distance calls and expansions against the committed query-level reference. Retain both per-query times in nanoseconds, an output fingerprint per block, build versions, machine details and input hashes.
 - Compare the two block p95 values within each round. Report the median percentage change, all eight paired changes, and the medians for each measurement order. The percentile uses linear interpolation. Also report p50 and the fixed-HNSW control. A percentage below zero means lower latency with the counter build.
 - Interpret variation across these repeated passes as timing variation on one machine. The 8,000 distinct queries are reused across rounds. New hardware produces new latency observations. CI checks the published output fingerprints and reconstructs the summary from the original measurements.
+
+## Reproduce the comparison
+
+Use a clone containing both pinned revisions. The [benchmark setup](../README.md#run-it) prepares `data/base.u8`, `data/queries.u8`, the validation and test ID files, and the sealed `data/graph.bin`. The measurement command builds both shared libraries in temporary directories. Choose a fresh output directory for each machine or session.
+
+```sh
+python -m comparisons.measure_checkpoints data runs/checkpoint-timing-local
+python -m comparisons.timing_report runs/checkpoint-timing-local
+```
+
+To check the published measurements with Python 3.11 or newer, run `python -m comparisons.timing_report` from the repository root. This reads the paired timing archive, verifies the query order and both implementations’ output fingerprints against the historical neighbours and work counters, and rebuilds both summary tables. [Per-round results](checkpoint-timing/rounds.csv) · [Paired query times](checkpoint-timing/queries.csv.gz) · [Hardware, source revisions and hashes](checkpoint-timing/run.json)
