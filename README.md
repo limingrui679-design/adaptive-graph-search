@@ -41,6 +41,12 @@ entry point. When construction finishes, the engine finds these descriptors
 and includes their exact distances in each search. An independent traversal
 and individual self-queries check the repair.
 
+## Checking whether the nearest neighbours changed
+
+The adaptive search can stop once its nearest neighbours have stabilised and the frontier clears the configured gap. Each candidate ID is visited once, and the top-k cutoff can only improve. A counter incremented on each successful heap admission therefore detects a change in the winning set in constant time per checkpoint. The previous implementation copied and sorted the IDs at every check.
+
+On the 8,000 held-out SIFT1M queries, both tested gaps (0 and 0.16) reproduced every ordered neighbour ID, distance-call count and expansion count from the archived implementation. That is 160,000 matching ID positions across 16,000 runs on the same 8,000 queries. With the corpus and graph built as below, run `python -m comparisons.checkpoint_replay ./data`. [Query replay results](comparisons/checkpoint-replay.csv) · [Verification code](comparisons/checkpoint_replay.py)
+
 ## Run it
 
 A C++20 compiler and Make are sufficient for core tests.

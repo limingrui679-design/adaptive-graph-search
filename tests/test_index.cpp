@@ -63,6 +63,9 @@ int main() {
             auto adaptive = graph.search(c.row(i), 5, {Mode::adaptive, 48, 0.01, 6}, work);
             require(adaptive.hits.size() == 5 && adaptive.expansions <= 48,
                     "adaptive budget and size");
+            const auto fixed = graph.search(c.row(i), 5, {Mode::fixed_expansions, adaptive.expansions}, work);
+            require(adaptive.hits == fixed.hits && adaptive.distance_calls == fixed.distance_calls,
+                    "stability checks must preserve the underlying expansion trajectory");
             require(adaptive.hits ==
                         graph.search(c.row(i), 5, {Mode::adaptive, 48, 0.01, 6}, work).hits,
                     "deterministic repeated query");
