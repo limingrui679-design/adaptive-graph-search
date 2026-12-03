@@ -19,13 +19,14 @@ template <class Order> Hit pop(std::vector<Hit>& heap, Order order) {
     heap.pop_back();
     return best;
 }
-void keep(std::vector<Hit>& heap, Hit hit, unsigned cap) {
+bool keep(std::vector<Hit>& heap, Hit hit, unsigned cap) {
     if (heap.size() == cap) {
         if (hit >= heap.front())
-            return;
+            return false;
         pop(heap, std::less<Hit>{});
     }
     push(heap, hit, std::less<Hit>{});
+    return true;
 }
 std::uint64_t fingerprint(const Corpus& c) {
     std::uint64_t h = 14695981039346656037ULL;
@@ -227,10 +228,10 @@ QueryResult Graph::search(const std::uint8_t* q, unsigned k, Policy policy, Scra
         w.frontier.push_back(root);
         w.best.push_back(root);
         unsigned next_check = policy.first_check;
-        auto& previous = w.previous_winners;
-        auto& current = w.current_winners;
-        previous.clear();
-        current.clear();
+        // A visited ID cannot re-enter the top k after eviction. Each successful
+        // admission therefore changes the winner set until the next checkpoint.
+        std::uint64_t admissions = 0;
+        std::uint64_t last_checkpoint = std::numeric_limits<std::uint64_t>::max();
         while (w.expanded < policy.budget && !w.frontier.empty()) {
             auto h = pop(w.frontier, nearest_first);
             ++w.expanded;
@@ -239,7 +240,7 @@ QueryResult Graph::search(const std::uint8_t* q, unsigned k, Policy policy, Scra
                     continue;
                 Hit c{measure(q, id, w), id};
                 push(w.frontier, c, nearest_first);
-                keep(w.best, c, k);
+                admissions += keep(w.best, c, k);
             }
             if (policy.mode == Mode::fixed_expansions || w.expanded != next_check)
                 continue;
@@ -251,14 +252,10 @@ QueryResult Graph::search(const std::uint8_t* q, unsigned k, Policy policy, Scra
             const double margin = w.frontier.empty() ? std::numeric_limits<double>::infinity()
                                                      : (double(w.frontier.front().first) - kth) /
                                                            std::max<Dist>(1, kth);
-            current.clear();
-            for (auto hit : w.best)
-                current.push_back(hit.second);
-            std::sort(current.begin(), current.end());
             if (margin >= policy.gap &&
-                (policy.mode == Mode::gap_only || (!previous.empty() && current == previous)))
+                (policy.mode == Mode::gap_only || admissions == last_checkpoint))
                 break;
-            previous.swap(current);
+            last_checkpoint = admissions;
         }
     }
     // Complete the requested result when a small directed component runs out of candidates.

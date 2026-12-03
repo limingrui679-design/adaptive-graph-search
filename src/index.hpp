@@ -60,7 +60,7 @@ struct Scratch {
     std::vector<std::uint32_t> seen;
     std::uint32_t epoch = 0;
     std::vector<Hit> frontier, best, candidates;
-    std::vector<Id> selected, previous_winners, current_winners;
+    std::vector<Id> selected;
     std::uint64_t calls = 0;
     unsigned expanded = 0;
     void start() {
