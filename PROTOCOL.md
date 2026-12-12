@@ -76,3 +76,7 @@ fewer than the requested number of answers triggers an exhaustive cardinality
 fallback. The six checks count toward both work and latency. Calibration targets,
 threshold grids, baseline builds and query splits follow the original protocol.
 The reported final timings cover the repaired implementation.
+
+## Paired outcomes behind average recall
+
+For each validation-selected recall target, pair the adaptive policy's 8,000 holdout results with native fixed-width search, Faiss HNSW and a fixed expansion budget using the same query IDs. Cross-tabulate the change in exact-radius top-ten hits (fewer, equal or more) and in distance calls (fewer, equal or more). Count the queries in each of the nine mutually exclusive cells. Report mean distance change, total recovered hits and p95 latency alongside the counts. These comparisons describe the registered operating points; the same target can yield different achieved recalls.
