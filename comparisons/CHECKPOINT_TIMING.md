@@ -31,7 +31,7 @@ Keep the original full-pass measurements. Use the same paired round-level p95 su
 
 ## Reproduce the comparison
 
-Use a clone containing both pinned revisions. The [benchmark setup](../README.md#run-it) prepares `data/base.u8`, `data/queries.u8`, the validation and test ID files, and the sealed `data/graph.bin`. The measurement command builds both shared libraries in temporary directories. Choose a fresh output directory for each machine or session.
+Use a clone containing both pinned revisions. The [benchmark setup](../PROJECT_GUIDE.md#run-it) prepares `data/base.u8`, `data/queries.u8`, the validation and test ID files, and the sealed `data/graph.bin`. The measurement command builds both shared libraries in temporary directories. Choose a fresh output directory for each machine or session.
 
 ```sh
 python -m comparisons.measure_checkpoints data runs/checkpoint-timing-local
