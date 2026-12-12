@@ -74,6 +74,17 @@ const spec = {
     },
   ],
 };
+const guide = {
+  label: "How much did extra work buy?",
+  actions: [
+    [1, 0, "Paired gains"],
+    [2, 0, "Match adaptive"],
+    [2, 2, "Match learned"],
+    [3, 0, "Fixed budgets"],
+  ],
+  data: null,
+  groups: [],
+};
 const host = document.querySelector("#follow-up");
 const enc = (s) =>
   String(s).replace(
@@ -100,6 +111,7 @@ function chart(rows, reference, width, standalone = false, slice = "") {
   const right = narrow ? width - 10 : width - 108;
   const W = right - left;
   const spans = rows.some((r) => r[3]);
+  const gains = unit.trim() === "pp";
   const values = rows.flatMap((r) => [r[1], ...(r[3] || [])]);
   const lo = Math.min(0, ...values),
     hi = Math.max(0, ...values);
@@ -125,7 +137,9 @@ function chart(rows, reference, width, standalone = false, slice = "") {
         12,
         90,
         (spans ? "Whiskers show 95% intervals. " : "") +
-          "Diamond marks the reference. Bars start at zero.",
+          (gains
+            ? "Dashed line marks zero. Diamond marks the reference."
+            : "Diamond marks the reference. Bars start at zero."),
         15,
       ),
     );
@@ -145,11 +159,13 @@ function chart(rows, reference, width, standalone = false, slice = "") {
       text(width - 9, ty, value(v), narrow ? 13 : 15, 700, "end", col),
       line(left, y, right, y, "#ced9dd", 2),
       line(zero, y - 15, zero, y + 15, "#5d6c76", 1.1),
-      line(zero, y, at, y, col, ci ? 7 : 11),
+      gains
+        ? line(zero, top + 3, zero, top + step - 3, "#425865", 1.8, "3 2")
+        : line(zero, y, at, y, col, ci ? 7 : 11),
     );
     if (ci)
       pieces.push(
-        line(x(ci[0]), y, x(ci[1]), y, ink, 1.7),
+        line(x(ci[0]), y, x(ci[1]), y, ink, gains ? 4 : 1.7),
         ...ci.map((v) => line(x(v), y - 7, x(v), y + 7, ink, 1.8)),
       );
     pieces.push(
@@ -187,14 +203,29 @@ function mount(origin, idx = 0, ref = 0) {
   document.body.append(d);
   const options = (labels) =>
     labels.map((v, i) => `<option value="${i}">${enc(v)}</option>`).join("");
+  const viewOptions = guide.groups.length
+    ? guide.groups
+        .map(
+          ([label, from, to]) =>
+            `<optgroup label="${enc(label)}">${spec.views
+              .slice(from, to)
+              .map((v, n) => `<option value="${n + from}">${enc(v.name)}</option>`)
+              .join("")}</optgroup>`,
+        )
+        .join("")
+    : options(spec.views.map((v) => v.name));
   d.innerHTML = `<div class="rp-head"><span>${enc(spec.tag)}</span><button type="button" data-rp="close" autofocus>Close <span aria-hidden="true">×</span></button></div>
  <div class="rp-body">
  <h2 id="replica-title">${enc(spec.title)}</h2><p class="rp-find">${enc(spec.answer)}</p>
+ <div class="rp-jumps" role="group" aria-label="${enc(guide.label)}">
+ <strong>${enc(guide.label)}</strong>
+ ${guide.actions.map(([, , name], i) => `<button type="button" data-jump="${i}">${enc(name)}</button>`).join("")}</div>
  <div class="rp-tools">
- <label ${spec.views.length < 2 ? "hidden" : ""}>${enc(spec.filter)}<select data-rp="slice">${options(spec.views.map((v) => v.name))}</select></label>
+ <label ${spec.views.length < 2 ? "hidden" : ""}>${enc(spec.filter)}<select data-rp="slice">${viewOptions}</select></label>
  <label>Compare against<select data-rp="ref"></select></label>
  <button data-rp="reset" type="button">Reset comparison</button>
  </div>
+ <div class="rp-cue" role="status" aria-atomic="true"><strong></strong><span></span></div>
  <div class="rp-results">
  <section aria-labelledby="rp-caption"><h3 id="rp-caption">${enc(spec.metric)}</h3>
  <p class="rp-key"></p>
@@ -220,6 +251,36 @@ function mount(origin, idx = 0, ref = 0) {
   const draw = () => {
     if (plot.clientWidth > 0) plot.innerHTML = chart(rows, ref, plot.clientWidth, false, cur.name);
   };
+  const fmt = (x, n) => (x > 0 ? "+" : "") + num(x, n);
+  function describePair() {
+    const pair = spec.views[1].rows;
+    const s = pair
+      .map(
+        ([key, n, , interval]) =>
+          key +
+          " " +
+          fmt(n, 3) +
+          " pp (" +
+          fmt(interval[0], 3) +
+          " to " +
+          fmt(interval[1], 3) +
+          ")",
+      )
+      .join(". ");
+    return [
+      "Each rule vs its own cost match",
+      s +
+        ". Only the first 95% interval excludes zero. The experiment counts distance calculations on digits. Paper search uses a separate text index.",
+    ];
+  }
+  const jumps = [...d.querySelectorAll("[data-jump]")];
+  jumps.forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        const [slice, base] = guide.actions[i];
+        update(slice, base);
+      }),
+  );
   function update(index, choice) {
     idx = index;
     cur = spec.views[idx];
@@ -239,6 +300,13 @@ function mount(origin, idx = 0, ref = 0) {
     pick.innerHTML = options(rows.map((r) => r[0]));
     pick.value = String(ref);
     const [label, base] = rows[ref];
+    const [headline, reading] = describePair();
+    dom(d, ".rp-cue strong").textContent = headline;
+    dom(d, ".rp-cue span").textContent = reading;
+    jumps.forEach((b, i) => {
+      const [slice, base] = guide.actions[i];
+      b.setAttribute("aria-pressed", String(idx === slice && ref === base));
+    });
     el("base").textContent = label;
     el("list").innerHTML = rows
       .map(
@@ -249,6 +317,7 @@ function mount(origin, idx = 0, ref = 0) {
     dom(d, ".rp-key").textContent =
       cur.name +
       " · ◆ Reference" +
+      (idx === 1 ? " · Dashed line at zero" : "") +
       (rows.some((r) => r[3]) ? " · Whiskers show 95% intervals" : "");
     dom(d, ".rp-reading").textContent = cur.note || spec.reading;
     note.textContent = "";
@@ -282,7 +351,7 @@ function mount(origin, idx = 0, ref = 0) {
         ci?.[1],
         rows[ref][0],
         +(v - rows[ref][1]).toFixed(9),
-        spec.unit === "%" ? "pp" : spec.unit,
+        unit === "%" ? "pp" : unit.trim(),
         detail,
         spec.sourceUrl,
       ]),
