@@ -315,6 +315,21 @@ export function start(opts) {
   function tab() {
     return tabs.find(([k]) => k === S.tab) || tabs[0];
   }
+  const publicRun = (v) => {
+    const int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+    const object = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+    try {
+      return (
+        object(v) &&
+        Object.keys(v).length === Object.keys(defaults).length &&
+        Object.keys(defaults).every((k) => Object.hasOwn(v, k)) &&
+        tabs.some(([id]) => id === v.tab) &&
+        opts.canRestore(v, int, object) === true
+      );
+    } catch {
+      return false;
+    }
+  };
   function restore() {
     S = copy(defaults);
     const [hash, code] = location.hash.slice(1).split("?s=");
@@ -322,7 +337,7 @@ export function start(opts) {
     if (code && code.length < 28000) {
       try {
         const raw = decode(code);
-        if (opts.validState?.(raw, S.tab) === true && raw.tab === S.tab) {
+        if (publicRun(raw) && raw.tab === S.tab) {
           for (const k of Object.keys(defaults)) if (Object.hasOwn(raw, k)) S[k] = raw[k];
         } else toast("This link is incomplete. The example is ready.");
       } catch {
@@ -491,9 +506,9 @@ export function start(opts) {
       comparisonRows(a, others, keys) +
       '<div class="ops2">' +
       b("Save current", "_save", "", "primary") +
-      (opts.validState && (!opts.safeLink || opts.safeLink(S))
+      (publicRun(S)
         ? b("Copy run link", "_share")
-        : "") +
+        : "<small>Only sample queries can be shared. Save a custom search on this device.</small>") +
       b("Print view", "_print") +
       "</div><h3>Saved runs</h3>" +
       (recent
@@ -613,7 +628,8 @@ export function start(opts) {
       return;
     }
     if (a === "_share") {
-      const link = location.href.split("#")[0] + "#" + S.tab + "?s=" + encode(S);
+      if (!publicRun(S)) return toast("Save this run locally instead.");
+      const link = location.origin + location.pathname + "#" + S.tab + "?s=" + encode(S);
       if (link.length > 27000) return toast("Use Export report for this large scenario.");
       dlg.close();
       try {

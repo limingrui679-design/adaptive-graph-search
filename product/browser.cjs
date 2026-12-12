@@ -180,6 +180,31 @@ async function test(b, w) {
       await p.reload();
       await view("deep-link");
       A.equal(await l("nav .active").getAttribute("data-v"), tabs[1]);
+      // Check the public snapshot through the actual share control. No private inputs.
+      await p.evaluate(() =>
+        Object.defineProperty(navigator, "clipboard", {
+          configurable: true,
+          value: {
+            writeText: async (value) => {
+              window.savedScenario = value;
+            },
+          },
+        }),
+      );
+      const preset = await dl();
+      await click("_vault");
+      await click("_share");
+      const shareLink = new URL(await p.evaluate(() => window.savedScenario));
+      A.equal(shareLink.search, "");
+      A.equal(shareLink.origin, new URL(url).origin);
+      A(shareLink.hash.startsWith("#" + tabs[1] + "?s="));
+      await p.goto("about:blank");
+      await p.goto(shareLink.href, { waitUntil: "load", timeout: 45000 });
+      await view("restored");
+      const restored = await dl();
+      A.deepEqual(restored.state, preset.state);
+      A.deepEqual(restored.metrics, preset.metrics);
+      rec.restored = true;
     }
     if (w === 1024) {
       const names = fs

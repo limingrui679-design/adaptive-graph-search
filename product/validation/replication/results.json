@@ -1,0 +1,225 @@
+{
+  "title": "Does adaptive search earn its extra work on digits?",
+  "answer": "On 3,072 held-out MNIST queries, adaptive search reached 99.572% recall at the same expected distance cost as a fixed-budget mix at 99.445% (+0.128 percentage points).",
+  "metric": "Mean tie-aware recall at 10 (%)",
+  "unit": "%",
+  "digits": 3,
+  "rows": [
+    [
+      "Fixed 24",
+      98.657769,
+      "266.87 mean distance calls per query"
+    ],
+    [
+      "Fixed 35",
+      99.433594,
+      "335.39 mean distance calls per query"
+    ],
+    [
+      "Adaptive match",
+      99.444872,
+      "337.09 mean distance calls per query"
+    ],
+    [
+      "Adaptive",
+      99.572483,
+      "337.09 mean distance calls per query"
+    ],
+    [
+      "Learned replay match",
+      99.441023,
+      "336.51 mean distance calls per query"
+    ],
+    [
+      "Learned replay",
+      99.480252,
+      "336.51 mean distance calls per query"
+    ],
+    [
+      "Fixed 48",
+      99.752604,
+      "408.60 mean distance calls per query"
+    ],
+    [
+      "Fixed 96",
+      99.933811,
+      "639.11 mean distance calls per query"
+    ]
+  ],
+  "method": "Three C++ graphs indexed 16,000 digit images. Exhaustive search supplied the true tenth distance. On 1,024 calibration queries we trained a 24-to-48 expansion rule. Each match mixes two fixed budgets to equal the paired policy’s mean test work.",
+  "boundary": "Distance counts omit controller and memory costs. The learned rule replays recorded search prefixes. Its expected cost match uses test work counts, with no test labels.",
+  "source": "MNIST handwritten digits · Google CVDF mirror",
+  "sourceUrl": "https://github.com/cvdfoundation/mnist",
+  "details": {
+    "source_sha256": {
+      "train-images-idx3-ubyte.gz": "440fcabf73cc546fa21475e81ea370265605f56be210a4024d2ca8f203523609",
+      "t10k-images-idx3-ubyte.gz": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6"
+    },
+    "index_sha256": {
+      "index.cpp": "f7fb458ce12474426b1ffad1aa37da14172b3dfb561098812c25ee5129eddfeb",
+      "index.hpp": "6dfb40a66c69b1ba64b55e5097c616710fea92088b48bc28c4ce995f4b2aab79"
+    },
+    "seed_order": [
+      7,
+      37,
+      101
+    ],
+    "rows_sha256": "d160972beed89090be5d9ecb7528d9a1d983a5819e1f39ab8af8c58b08e3164c",
+    "calibration": [
+      {
+        "cells": [
+          12,
+          15,
+          14,
+          11,
+          9,
+          7,
+          3,
+          13,
+          8
+        ],
+        "calibration_recall_pct": 99.51172,
+        "test_continuations": 1529,
+        "test_improved": 179
+      },
+      {
+        "cells": [
+          12,
+          15,
+          11,
+          14,
+          7,
+          9,
+          13
+        ],
+        "calibration_recall_pct": 99.51172,
+        "test_continuations": 1235,
+        "test_improved": 161
+      },
+      {
+        "cells": [
+          15,
+          11,
+          12,
+          7,
+          14,
+          9,
+          10
+        ],
+        "calibration_recall_pct": 99.51172,
+        "test_continuations": 1286,
+        "test_improved": 162
+      }
+    ],
+    "matched": {
+      "Adaptive": {
+        "bracket": [
+          "Fixed 35",
+          "Fixed 36"
+        ],
+        "high_probability": 0.288717,
+        "advantage_pp": 0.127611,
+        "paired_query_bootstrap_95_pp": [
+          0.039467,
+          0.216596
+        ],
+        "per_seed_advantage_pp": [
+          0.110853,
+          0.118873,
+          0.152383
+        ]
+      },
+      "Learned replay": {
+        "bracket": [
+          "Fixed 35",
+          "Fixed 36"
+        ],
+        "high_probability": 0.19018,
+        "advantage_pp": 0.039229,
+        "paired_query_bootstrap_95_pp": [
+          -0.035236,
+          0.108878
+        ],
+        "per_seed_advantage_pp": [
+          0.049791,
+          0.069152,
+          -0.006723
+        ]
+      }
+    },
+    "summary": [
+      [
+        "Adaptive match",
+        99.444872,
+        "337.09 mean distance calls per query"
+      ],
+      [
+        "Learned replay match",
+        99.441023,
+        "336.51 mean distance calls per query"
+      ],
+      [
+        "Fixed 24",
+        98.657769,
+        "266.87 mean distance calls per query"
+      ],
+      [
+        "Fixed 32",
+        99.301215,
+        "317.49 mean distance calls per query"
+      ],
+      [
+        "Fixed 34",
+        99.392361,
+        "329.48 mean distance calls per query"
+      ],
+      [
+        "Fixed 35",
+        99.433594,
+        "335.39 mean distance calls per query"
+      ],
+      [
+        "Fixed 36",
+        99.472656,
+        "341.26 mean distance calls per query"
+      ],
+      [
+        "Fixed 48",
+        99.752604,
+        "408.60 mean distance calls per query"
+      ],
+      [
+        "Fixed 64",
+        99.85026,
+        "490.66 mean distance calls per query"
+      ],
+      [
+        "Fixed 96",
+        99.933811,
+        "639.11 mean distance calls per query"
+      ],
+      [
+        "Adaptive",
+        99.572483,
+        "337.09 mean distance calls per query"
+      ],
+      [
+        "Learned replay",
+        99.480252,
+        "336.51 mean distance calls per query"
+      ]
+    ],
+    "incomplete_top_tens": {
+      "Fixed 24": 814,
+      "Fixed 32": 454,
+      "Fixed 34": 393,
+      "Fixed 35": 370,
+      "Fixed 36": 352,
+      "Fixed 48": 178,
+      "Fixed 64": 107,
+      "Fixed 96": 48,
+      "Adaptive": 333,
+      "Learned replay": 374
+    }
+  }
+}

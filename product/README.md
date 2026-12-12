@@ -87,3 +87,13 @@ Save a baseline in the relevant view, change one input and open **Compare**. Eac
 A rule learned from earlier queries spends extra work on 855 searches. It saves 19.65% of distance calculations, yet recall falls from 98.83% in calibration to 98.53% on test queries.
 
 [Open the comparison](https://ranked-retrieval.limingrui2.chatgpt.site/?study=recall) · [Data and method](validation/README.md) · [Recomputed results](validation/results.json)
+
+## Does adaptive search earn its extra work on digits?
+
+On 3,072 held-out MNIST queries, adaptive search reached 99.572% recall at the same expected distance cost as a fixed-budget mix at 99.445% (+0.128 percentage points).
+
+Three C++ graphs indexed 16,000 digit images. Exhaustive search supplied the true tenth distance. On 1,024 calibration queries we trained a 24-to-48 expansion rule. Each match mixes two fixed budgets to equal the paired policy’s mean test work.
+
+Distance counts omit controller and memory costs. The learned rule replays recorded search prefixes. Its expected cost match uses test work counts, with no test labels.
+
+[Compare the results](https://ranked-retrieval.limingrui2.chatgpt.site/?replica=0.0) · [Reproduce the check](validation/replication/README.md) · [Aggregate results](validation/replication/results.json)

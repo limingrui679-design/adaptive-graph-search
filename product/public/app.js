@@ -213,7 +213,24 @@ async function vector(s) {
   };
 }
 let ticker;
+// Validate the complete public scenario before restoring a link.
+function canRestore(s, int, object) {
+  return (
+    Object.hasOwn(names, s.corpus) &&
+    queries.includes(s.query) &&
+    [1, 10, 100].includes(s.k) &&
+    int(s.hit, 0, s.k - 1) &&
+    int(s.method, 0, 4) &&
+    int(s.block, 0, 1000000) &&
+    [1955, 8620, 9565, 1358, 1021].includes(s.qid) &&
+    [0, 0.08, 0.16, 0.24].includes(s.gap) &&
+    int(s.budget, 10, 192) &&
+    int(s.step, 0, 192) &&
+    [0.9, 0.95, 0.97, 0.99].includes(s.target)
+  );
+}
 start({
+  canRestore,
   brand: "Ranked Retrieval",
   icon: svg(
     34,
