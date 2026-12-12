@@ -1,3 +1,4 @@
+import { plans, compare, describeKey } from "./comparison.js";
 import cfg from "./config.js";
 export const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)],
@@ -124,9 +125,15 @@ export function svg(w, h, inside, label) {
     w +
     " " +
     h +
-    '" role="img" aria-label="' +
-    e(label) +
-    '">' +
+    '"' +
+    (label
+      ? ' role="' +
+        (inside.includes('role="button"') ? "group" : "img") +
+        '" aria-label="' +
+        e(label) +
+        '"'
+      : ' aria-hidden="true"') +
+    ">" +
     inside +
     "</svg>"
   );
@@ -137,16 +144,16 @@ export function chart(sets, labels, desc, height = 220, zero = true) {
     lo = Math.min(...values, zero ? 0 : Infinity),
     hi = Math.max(...values, zero ? 0 : -Infinity),
     n = Math.max(...sets.map((x) => x[0].length)),
-    x = (i) => 57 + (538 * i) / Math.max(1, n - 1),
-    y = (v) => height - 34 - ((v - lo) / (hi - lo || 1)) * (height - 55);
+    x = (i) => 76 + (493 * i) / Math.max(1, n - 1),
+    y = (v) => height - 42 - ((v - lo) / (hi - lo || 1)) * (height - 63);
   if (!values.length) return "<p>No observations yet.</p>";
   let inside = [0, 0.5, 1]
     .map((k) => {
       let v = lo + k * (hi - lo);
       return (
-        '<path d="M55 ' +
+        '<path d="M72 ' +
         y(v) +
-        'H600" stroke="var(--line)"/><text x="49" y="' +
+        'H585" stroke="var(--line)"/><text x="65" y="' +
         (y(v) + 5) +
         '" text-anchor="end">' +
         (Math.abs(v) > 9999 ? f(v / 1000, 1) + "k" : f(v, hi - lo < 5 ? 2 : 0)) +
@@ -230,6 +237,60 @@ const copy = structuredClone,
       .replaceAll("=", ""),
   decode = (s) =>
     JSON.parse(decodeURIComponent(escape(atob(s.replaceAll("_", "/").replaceAll("-", "+")))));
+// Preserve coordinates and label spacing on dense figures. A compact figure
+// keeps the full overview; the user can opt into a larger, pannable view.
+const plotObserver = new ResizeObserver((entries) => {
+  for (const { target } of entries) {
+    const host = target.parentElement;
+    if (!host?.classList.contains("plot-frame")) continue;
+    const width = target.viewBox.baseVal.width,
+      px = target.getBoundingClientRect().width;
+    if (!width || !px) continue;
+    target.style.setProperty("--plot-size", Math.min(23, Math.max(14, (11.5 * width) / px)) + "px");
+    const large = host.classList.contains("magnified");
+    const clipped = host.scrollWidth > host.clientWidth + 2;
+    if (clipped) {
+      host.tabIndex = 0;
+      host.setAttribute("aria-label", "Scrollable figure");
+      host.setAttribute("role", "region");
+    } else {
+      host.removeAttribute("tabindex");
+      host.removeAttribute("role");
+      host.removeAttribute("aria-label");
+    }
+    const action = host.nextElementSibling;
+    action.hidden = !large && px >= width * 0.94;
+    action.textContent = large ? "Fit figure" : "Enlarge figure";
+  }
+});
+function layoutPlots(root) {
+  plotObserver.disconnect();
+  for (const svg of root.querySelectorAll("svg.chart")) {
+    const w = svg.viewBox.baseVal.width;
+    if (w < 280 || !svg.querySelector("text")) continue;
+    const frame = document.createElement("div"),
+      box = document.createElement("div"),
+      button = document.createElement("button");
+    frame.className = "plot-frame";
+    box.className = "plot-tools";
+    frame.style.setProperty("--plot-width", w + "px");
+    frame.style.setProperty("--read-width", Math.ceil(w * 0.51) + "px");
+    button.type = "button";
+    button.className = "plot-switch";
+    button.hidden = true;
+    button.setAttribute("aria-pressed", "false");
+    svg.replaceWith(box);
+    box.append(frame, button);
+    frame.append(svg);
+    button.addEventListener("click", () => {
+      const large = frame.classList.toggle("magnified");
+      button.setAttribute("aria-pressed", String(large));
+      button.textContent = large ? "Fit figure" : "Enlarge figure";
+      if (!large) frame.scrollLeft = 0;
+    });
+    plotObserver.observe(svg);
+  }
+}
 export function start(opts) {
   const { defaults, tabs, act, render } = opts,
     id = "scenario-v1-" + cfg.key;
@@ -238,6 +299,19 @@ export function start(opts) {
     recent = [],
     run = 0,
     changed = false;
+  // Treat saved runs as local input. A partial write must never break boot.
+  function usable(r) {
+    return (
+      r &&
+      typeof r.label === "string" &&
+      Number.isFinite(Date.parse(r.time)) &&
+      r.metrics &&
+      typeof r.metrics === "object" &&
+      r.state &&
+      Object.hasOwn(plans, r.state.tab) &&
+      Object.keys(defaults).every((k) => Object.hasOwn(r.state, k))
+    );
+  }
   function tab() {
     return tabs.find(([k]) => k === S.tab) || tabs[0];
   }
@@ -258,7 +332,7 @@ export function start(opts) {
   }
   try {
     recent = JSON.parse(localStorage.getItem(id) || "[]");
-    if (!Array.isArray(recent)) recent = [];
+    recent = Array.isArray(recent) ? recent.filter(usable).slice(0, 10) : [];
   } catch {}
   const dlg = $("#library"),
     root = $("#work");
@@ -273,7 +347,7 @@ export function start(opts) {
       e(item[0]) +
       ' source on GitHub (opens a new tab)">' +
       e(label) +
-      ' <span aria-hidden="true">↗</span></a>'
+      "</a>"
     );
   }
   const repositoryBar =
@@ -298,7 +372,25 @@ export function start(opts) {
       )
       .join("") +
     "</div><p>Saved runs stay in this browser. The report contains the active settings, results and source versions.</p></div></details>";
+  const guide = document.createElement("details");
+  guide.className = "study-guide";
+  root.after(guide);
+  let oldTab;
   function nav() {
+    const activeEl = document.activeElement;
+    const currentControl = activeEl.closest("#nav") ? activeEl.dataset.a : "";
+    if (oldTab !== S.tab) {
+      oldTab = S.tab;
+      guide.open = false;
+      const plan = plans[S.tab];
+      guide.innerHTML =
+        "<summary><strong>Try a comparison</strong><span>" +
+        e(plan.title) +
+        "</span></summary><p>" +
+        e(plan.tip) +
+        "</p>";
+    }
+
     const active = cfg.sources[cfg.experiments[S.tab] ?? 0];
     $("#nav").innerHTML =
       '<div class="top"><div class="brand-row"><a class="identity" href="#' +
@@ -320,6 +412,13 @@ export function start(opts) {
       b("Reset", "_reset") +
       b("Export report", "_export") +
       "</div></div>";
+    if (currentControl) {
+      const target = all("#nav [data-a]").find(
+        (el) =>
+          el.dataset.a === currentControl && (currentControl !== "_tab" || el.dataset.v === S.tab),
+      );
+      target?.focus({ preventScroll: true });
+    }
   }
   function snap() {
     return {
@@ -337,7 +436,46 @@ export function start(opts) {
       return false;
     }
   }
+  dlg.addEventListener("close", () => {
+    if (document.activeElement === document.body)
+      $("#nav [data-a=_vault]")?.focus({ preventScroll: true });
+  });
+  function comparisonRows(now, others, keys) {
+    const plansCompared = others.map((x) => compare(now, x));
+    const flag = ({ context, controls }) => {
+      const names = (keys) => keys.map(describeKey).join(", ");
+      if (context.length) return "<strong>Different scope</strong><br>" + e(names(context));
+      if (!controls.length) return "Same recorded inputs";
+      return (
+        "<strong>" +
+        (controls.length === 1 ? "One change" : controls.length + " changes") +
+        "</strong><br>" +
+        e(names(controls))
+      );
+    };
+    return table(
+      ["Metric", "Current", ...others.map((r, i) => "#" + (i + 1) + " · " + r.label)],
+      [
+        ...(others.length ? [["Comparison", "Reference", ...plansCompared.map(flag)]] : []),
+        ...keys.map((k) => [
+          e(k),
+          e(now.metrics[k] ?? "—"),
+          ...others.map((r, i) => {
+            const d = plansCompared[i].deltas[k];
+            return (
+              e(r.metrics[k] ?? "—") +
+              (d === undefined ? "" : '<small class="read-delta">Δ ' + e(d) + "</small>")
+            );
+          }),
+        ]),
+      ],
+    );
+  }
   function vault() {
+    const focus = document.activeElement;
+    const last = dlg.open ? focus.dataset.a : undefined;
+    const pos = dlg.scrollTop;
+
     const a = snap(),
       others = recent.filter((r) => r.state.tab === S.tab),
       keys = [...new Set([a, ...others].flatMap((r) => Object.keys(r.metrics)))];
@@ -345,10 +483,10 @@ export function start(opts) {
       '<div class="apart"><h2 id="libtitle">Compare runs</h2>' +
       b("Close", "_close") +
       '</div><div class="stack vault"><p>Save a run, change a setting, then compare the outcomes in this experiment. Up to 10 saved runs stay on this device.</p>' +
-      table(
-        ["Metric", "Current", ...others.map((r) => r.label)],
-        keys.map((k) => [e(k), ...[a, ...others].map((r) => e(r.metrics[k] ?? "—"))]),
-      ) +
+      (others.length
+        ? '<p class="delta-key">Δ = current minus saved, using the displayed values. Rates change in percentage points (pp). Different scopes appear side by side without a difference. When several inputs change, the result reflects their combined effect.</p>'
+        : '<p class="delta-key">' + e(plans[S.tab].tip) + "</p>") +
+      comparisonRows(a, others, keys) +
       '<div class="ops2">' +
       b("Save current", "_save", "", "primary") +
       (opts.validState && (!opts.safeLink || opts.safeLink(S))
@@ -360,6 +498,7 @@ export function start(opts) {
         .map(
           (r, i) =>
             '<div class="apart"><span>' +
+            (others.includes(r) ? "#" + (others.indexOf(r) + 1) + " · " : "") +
             e(r.label) +
             "<br><small>" +
             e(new Date(r.time).toLocaleString("en-US")) +
@@ -370,7 +509,16 @@ export function start(opts) {
         )
         .join("") || '<p class="muted">No saved runs yet.</p>') +
       "</div>";
-    if (!dlg.open) dlg.showModal();
+    if (!dlg.open) {
+      dlg.showModal();
+      dlg.scrollTop = 0;
+    } else if (last) {
+      const next = all("#library button").filter((x) => x.dataset.a === last);
+      (
+        next[Math.min(next.length - 1, +focus.dataset.v || 0)] ?? $("#library [data-a=_close]")
+      ).focus({ preventScroll: true });
+      dlg.scrollTop = pos;
+    }
   }
   async function draw(top = false) {
     const tag = ++run;
@@ -387,7 +535,9 @@ export function start(opts) {
       root.innerHTML = view.html;
       root.setAttribute("aria-busy", "false");
       opts.ready?.(S, dispatch);
+      layoutPlots(root);
       if (top) {
+        if (keep === "_tab") $("#nav [aria-current=page]")?.focus({ preventScroll: true });
         window.scrollTo(0, 0);
       } else {
         all(".scroll").forEach((x, i) => {
@@ -396,7 +546,14 @@ export function start(opts) {
             x.scrollLeft = scrolls[i][1];
           }
         });
-        if (keep) all('[data-a="' + keep + '"]')[old]?.focus({ preventScroll: true });
+        if (keep) {
+          const target = all('[data-a="' + keep + '"]')[old];
+          if (target && !target.disabled) {
+            target.focus({ preventScroll: true });
+            if (keep === "block" && target.tagName === "BUTTON")
+              target.scrollIntoView({ block: "nearest" });
+          }
+        }
       }
     } catch (err) {
       if (tag !== run) return;
@@ -421,6 +578,7 @@ export function start(opts) {
       return;
     }
     if (a === "_vault") {
+      if (!out.html || root.getAttribute("aria-busy") === "true") return toast("Wait for results.");
       vault();
       return;
     }
@@ -479,6 +637,14 @@ export function start(opts) {
           experiment: tab()[1],
           ...snap(),
           results: out.report || out.metrics,
+          readingGuide: plans[S.tab],
+          differences: recent
+            .filter((r) => r.state.tab === S.tab)
+            .map((r) => ({
+              savedAt: r.time,
+              definition: "Current minus saved, based on displayed values",
+              ...compare(snap(), r),
+            })),
           method: out.method || opts.method,
           sourceSnapshots: cfg.sources,
         },
@@ -519,6 +685,11 @@ export function start(opts) {
       ev.preventDefault();
       dispatch(el.dataset.a, el.dataset.v, el);
     }
+  });
+  $(".skip").addEventListener("click", (event) => {
+    event.preventDefault();
+    root.focus();
+    root.scrollIntoView({ block: "start" });
   });
   window.addEventListener("hashchange", () => {
     restore();

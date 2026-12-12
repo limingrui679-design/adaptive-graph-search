@@ -792,3 +792,209 @@ svg {
     display: none;
   }
 }
+/* Keep the study design within reach of the experiment and out of its way. */
+.study-guide {
+  max-width: calc(var(--max) + var(--g) * 2);
+  margin: auto;
+  padding: 0 var(--g);
+  color: var(--ink);
+}
+.study-guide summary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.94rem;
+  font-weight: 500;
+  padding: 0.7rem 0;
+  list-style: none;
+}
+.study-guide summary::-webkit-details-marker {
+  display: none;
+}
+.study-guide strong {
+  color: var(--accent);
+  font-size: 0.8rem;
+  letter-spacing: 0.025em;
+}
+.study-guide summary:after {
+  content: "+";
+  font: 600 1.16rem var(--mono);
+  margin-left: auto;
+}
+.study-guide[open] summary:after {
+  content: "−";
+}
+.study-guide[open] p {
+  padding: 0.85rem 0 0.15rem;
+  line-height: 1.55;
+}
+.study-guide summary:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.plot-tools {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.plot-frame {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  border-radius: 6px;
+  padding: 5px 0;
+  scrollbar-width: thin;
+}
+.plot-frame svg.chart {
+  min-width: var(--read-width);
+  max-width: 100%;
+  margin: auto;
+}
+.plot-frame.magnified svg.chart {
+  width: var(--plot-width);
+  max-width: none;
+  min-width: 100%;
+}
+.plot-frame svg.chart text {
+  font-size: var(--plot-size, 16px) !important;
+}
+.plot-tools .plot-switch {
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 36px;
+  margin: 0.25rem 0 0.12rem auto;
+  padding: 0.28rem 0.78rem;
+  border: 1px solid var(--line);
+  font-size: 0.84rem;
+}
+.plot-tools .plot-switch:not([hidden]) {
+  display: block;
+}
+.plot-tools .plot-switch[hidden] {
+  display: none !important;
+}
+.plot-tools .plot-switch:hover,
+.plot-tools .plot-switch[aria-pressed="true"] {
+  background: var(--pale);
+  border-color: var(--accent);
+}
+.plot-frame svg [role="button"]:focus-visible {
+  outline: 3px dashed currentColor;
+  outline-offset: 3px;
+}
+.plot-frame svg [role="button"]:focus-visible rect {
+  stroke: white;
+  stroke-width: 3px;
+}
+:is(.plot-frame, .scroll, summary, [data-a]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+.vault .read-delta {
+  display: block;
+  margin-top: 0.22rem;
+  line-height: 1.35;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--accent);
+}
+.vault .delta-key {
+  border-left: 3px solid var(--accent);
+  padding: 0.48rem 0.85rem;
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: var(--pale);
+  max-width: none;
+}
+.vault .scroll th {
+  max-width: 230px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.vault .scroll td {
+  vertical-align: top;
+}
+.vault .scroll table {
+  min-width: 100%;
+}
+.vault .apart > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vault .scroll th:first-child,
+.vault .scroll td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--paper);
+  color: var(--ink);
+  width: 110px;
+  min-width: 92px;
+  border-right: 1px solid var(--line);
+  white-space: normal;
+}
+.vault .scroll th:first-child {
+  z-index: 3;
+}
+@media (max-width: 620px) {
+  .study-guide summary {
+    position: relative;
+    display: block;
+    padding: 0.68rem 1.6rem 0.68rem 0;
+    font-size: 0.94rem;
+    line-height: 1.4;
+  }
+  .study-guide strong {
+    display: none;
+  }
+  .study-guide summary:after {
+    position: absolute;
+    right: 0;
+    top: 0.63rem;
+  }
+  .vault .scroll table :is(th, td) {
+    padding: 0.5rem;
+    font-size: 0.85rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  .plot-tools .plot-switch,
+  .study-guide:not([open]) {
+    display: none !important;
+  }
+  .plot-frame {
+    overflow: visible;
+  }
+  .plot-frame svg.chart {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+details:not(.study-guide) > summary {
+  min-height: 40px;
+  padding-block: 0.48rem;
+}
+.study-guide {
+  margin-block: 1rem;
+}
+.study-guide > summary {
+  border-top: 1px solid var(--line);
+}
+.study-guide[open] > p {
+  margin-bottom: 1.2rem;
+}
+.plot-frame svg.chart {
+  display: block;
+}

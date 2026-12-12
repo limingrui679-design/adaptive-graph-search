@@ -133,8 +133,20 @@ async function test(b, w) {
       await click("_save");
       await click("_vault");
       A.equal(await l("dialog:visible").count(), 1);
+      A((await l(".vault").innerText()).includes("Same recorded inputs"));
+      await p.keyboard.press("Escape");
+      await p.waitForFunction(() => document.activeElement?.dataset.a === "_vault");
+      await click("_vault");
       await click("_load", 0);
       const x = await dl();
+      A.equal(x.differences.length, 1);
+      A.deepEqual(x.differences[0].context, []);
+      A.deepEqual(x.differences[0].controls, []);
+      A(
+        Object.values(x.differences[0].deltas).every(
+          (x) => !x.startsWith("+") && !x.startsWith("−"),
+        ),
+      );
       rec.report = x.metrics;
       await click("_reset");
       await require("./exercise.cjs")({
@@ -207,6 +219,44 @@ async function main() {
         await p.waitForSelector("main[aria-busy=false] h1");
         A.equal(await p.locator("nav .active").getAttribute("data-v"), tab);
         await assertLinks(p);
+        const guide = p.locator(".study-guide");
+        await guide.locator("summary").focus();
+        await p.keyboard.press("Enter");
+        A(await guide.locator("p").isVisible());
+        const button = p.locator(".plot-switch:visible").first();
+        if (await button.count()) {
+          await button.click();
+          A.equal(await button.getAttribute("aria-pressed"), "true");
+          A(
+            await p
+              .locator(".plot-frame.magnified")
+              .first()
+              .evaluate((el) => el.scrollWidth > el.clientWidth),
+          );
+          await button.click();
+          A.equal(await button.getAttribute("aria-pressed"), "false");
+        }
+        const save = p.locator("header [data-a=_save]");
+        await save.focus();
+        await p.keyboard.press("Enter");
+        A(await save.evaluate((el) => el === document.activeElement));
+        await p.locator("header [data-a=_vault]").click();
+        A((await p.locator(".vault").innerText()).includes("Same recorded inputs"));
+        await p.keyboard.press("Escape");
+        A.equal(await p.locator("dialog").isVisible(), false);
+        if (tab === "papers") {
+          const events = p.locator(".ribbon button");
+          A.equal(await p.locator(".ribbon [tabindex='0']").count(), 1);
+          await events.first().focus();
+          await p.keyboard.press("End");
+          await p.waitForFunction(
+            () => document.activeElement === document.querySelector(".ribbon button:last-child"),
+          );
+          await p.keyboard.press("Home");
+          await p.waitForFunction(
+            () => document.activeElement === document.querySelector(".ribbon button:first-child"),
+          );
+        }
         await p.locator("#sources summary").click();
         A((await p.locator("#sources details").getAttribute("open")) !== null);
         A.equal(await p.evaluate(() => document.documentElement.scrollWidth), 414);

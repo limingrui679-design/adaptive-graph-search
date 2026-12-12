@@ -56,7 +56,7 @@ async function papers(s) {
  )}</div>
  ${
    n
-     ? `<p>${s.method === 2 ? "Each bar marks a pointer jump or early stop. A seek excludes the pivot." : "Each bar is a block in visit order. A block can be skipped when even its best possible score falls below the current cutoff."} <b>Blue</b> scored · <strong class="coral">orange</strong> skipped.</p><div class="ribbon">${m.trace.map((t, i) => b("", "block", i, (t.skipped ? "skipped " : "") + (s.block === i ? "here" : ""), 'aria-label="Inspect event ' + (i + 1) + '"')).join("")}</div>
+     ? `<p>${s.method === 2 ? "Each bar marks a pointer jump or early stop. A seek excludes the pivot." : "Each bar is a block in visit order. A block can be skipped when even its best possible score falls below the current cutoff."} <b>Blue</b> scored · <strong class="coral">orange</strong> skipped.</p><div class="ribbon scroll" role="group" aria-label="Events. Use arrow keys, Home or End.">${m.trace.map((t, i) => b("", "block", i, (t.skipped ? "skipped " : "") + (s.block === i ? "here" : ""), 'aria-pressed="' + (s.block === i) + '" tabindex="' + (s.block === i ? 0 : -1) + '" aria-label="Inspect event ' + (i + 1) + (t.skipped ? ", skipped" : ", scored") + '"')).join("")}</div>
  ${inp("Event " + (s.block + 1) + " of " + n, "block", s.block, 'type="range" min="0" max="' + (n - 1) + '"')}${stats(
    [
      ["Document IDs", item.firstId + "–" + item.lastId, item.kind],
@@ -290,4 +290,25 @@ start({
     if (k !== "block") s.block = 0;
     if (k !== "step") s.step = 0;
   },
+});
+
+// One Tab stop for an arbitrarily long trace. The slider offers the same events.
+document.addEventListener("keydown", (event) => {
+  if (!event.target.matches('button[data-a="block"]')) return;
+  const cells = all(".ribbon button"),
+    j = cells.indexOf(event.target);
+  const row = cells.filter((c) => c.offsetTop === cells[0].offsetTop).length;
+  const next = {
+    ArrowLeft: j - 1,
+    ArrowRight: j + 1,
+    ArrowUp: j - row,
+    ArrowDown: j + row,
+    Home: 0,
+    End: cells.length - 1,
+  }[event.key];
+  if (!Number.isInteger(next)) return;
+  event.preventDefault();
+  const to = cells[clamp(next, 0, cells.length - 1)];
+  to.focus({ preventScroll: true });
+  to.click();
 });

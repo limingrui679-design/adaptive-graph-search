@@ -74,3 +74,10 @@ The full release is already in [public/](public/). To regenerate research data, 
 Use Python 3.11+, NumPy, h5py, SciPy and clang++. Follow [the reconstruction instructions](METHODS.md#reproduce) for the two indexes, native scorer, WebAssembly kernel and SIFT1M paths. Only a full graph reconstruction requires the large SIFT1M download.
 
 Review any regenerated data and reference changes before running `npm run record`. Rerun both local checks before publishing the contents of `public/`. The checksum file identifies the release under test. Updating it does not publish a site.
+
+## How to compare runs
+
+Save a baseline in the relevant view, change one input and open **Compare**. Each saved column shows current minus saved for eligible measurements. Percentages use percentage points. A change in the comparison scope suppresses the arithmetic while retaining both observations. The exported JSON includes the reading guide, the relevant input changes and the signed differences.
+
+- **Can we skip more work and keep the ranking?** Run one query against the exhaustive scorer, then switch to a skipping method. Compare the top results before counting additions. Fewer additions do not establish a latency improvement.
+- **What did the extra search buy?** Keep the query fixed. Try another stopping gap, then compare hits and distance calls at the final step. Timing is reported only for measured settings.

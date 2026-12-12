@@ -193,3 +193,28 @@ code {
     margin-top: 0;
   }
 }
+
+.dark > .stack > label {
+  color: #eef5ff;
+}
+.ribbon.scroll {
+  grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
+  max-height: 202px;
+  gap: 5px;
+  padding: 5px;
+  scroll-padding: 6px;
+  align-items: stretch;
+  overflow: auto;
+}
+.ribbon button {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 4px;
+}
+.ribbon button.skipped {
+  background: repeating-linear-gradient(-45deg, #fb9776 0 6px, #cc512b 6px 9px);
+}
+.ribbon button.here {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}

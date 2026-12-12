@@ -1,3 +1,4 @@
+import "./check-comparison.mjs";
 import { mkdir } from "node:fs/promises";
 import "./test-load.mjs";
 import { search } from "./public/search.js";
