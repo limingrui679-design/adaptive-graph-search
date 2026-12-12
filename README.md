@@ -1,24 +1,12 @@
-<h1 align="center">Adaptive Graph Search</h1>
+# Adaptive Graph Search
 
-<p align="center"><a href="https://limingrui679-design.github.io/adaptive-graph-search/"><strong>Open the results explorer</strong></a> · <a href="comparisons/README.md">Reference comparison</a> · <a href=".github/workflows/verify.yml">Verification</a></p>
+A C++20 nearest-neighbour index decides when to stop searching one million SIFT image descriptors. The matched-query explorer shows which searches benefit and which lose neighbours when the algorithm cuts its work.
 
-How much of a similarity graph should a search explore for a particular query?
-This C++20 project builds a layered nearest-neighbor index and tests a stopping
-rule that can assign different amounts of work to different image descriptors.
-It compares that rule with fixed search widths, fixed expansion budgets,
-a gap-only ablation, Faiss HNSWFlat and exact search on SIFT1M.
+[**Explore the paired outcomes →**](https://limingrui679-design.github.io/adaptive-graph-search/) · [Search engine](src/index.cpp) · [Evaluation protocol](PROTOCOL.md)
 
-At the 98% target, adaptive stopping recovered 98.14% of the ten nearest
-neighbors on 8,000 held-out queries. Fixed HNSW on the same graph recovered
-98.17%. The adaptive policy used 1,789 distance calculations per query on
-average to the fixed policy's 1,932. Fixed HNSW had the lower p95 latency,
-178 µs versus 341 µs. The trade-off varied by query. On the 2,726 that
-used the full adaptive budget, adaptive recall reached 97.92% against 96.13%
-for fixed HNSW, at about twice its median latency on those same queries.
+![Held-out SIFT1M recall versus mean distance evaluations](results/holdout-frontier.png)
 
-[Results and paired comparisons](results/REPORT.md) · [Experiment protocol](PROTOCOL.md) · [Per-query observations](results/observations/) · [Release verification](REVIEW.md)
-
-![Held-out SIFT1M recall versus mean distance evaluations for the registered search policies](results/holdout-frontier.png)
+At the validation-selected 98% recall target, adaptive search saved **1,144,225 distance calculations** across 8,000 held-out queries compared with fixed-width search on the same graph. At the query level, **4,838** used fewer calculations with the same radius-hit count, **436** saved work and lost hits, and **409** used extra work to recover more hits. The remaining 2,317 used more work and tied on hits. Adaptive p95 latency was **341 µs**, compared with **178 µs** for fixed-width search. [Paired counts across nine comparisons](showcase/paired.json) · [Archived observations](results/observations/) · [Benchmark report](results/REPORT.md)
 
 ## How the search works
 
