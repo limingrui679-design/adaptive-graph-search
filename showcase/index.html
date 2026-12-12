@@ -6,12 +6,12 @@
     <title>Adaptive Graph Search · Query outcomes</title>
     <link rel="stylesheet" href="study.css" />
     <script src="study.js" defer></script>
-  </head>
+  <link rel="stylesheet" href="follow-up.css"><script defer src="follow-up.js"></script></head>
   <body>
     <a class="skip" href="#main">Skip to study</a>
     <header>
       <a class="brand" href="#main">◈ Adaptive Graph Search</a>
-      <nav>
+      <nav><a href="#follow-up">Service requirements</a>
         <a href="benchmarks.html">Operating points</a
         ><a href="https://github.com/limingrui679-design/adaptive-graph-search"
           >Source ↗</a
@@ -27,6 +27,11 @@
           how often fewer distance calculations recover the same neighbours.
         </p>
       </div>
+      <section id="follow-up" class="case-replay" aria-labelledby="follow-up-title">
+        <div class="case-story"><p class="case-label">Service requirements</p><h2 id="follow-up-title">Can a query meet both targets?</h2><p>Choose a deadline and a minimum number of neighbours. The comparison pairs the same 8,000 held-out image queries. A passing query meets both requirements.</p>
+          <div class="case-controls"><label>Recall setting<select data-control="recallsetting"><option>98</option><option>95</option><option>90</option></select></label><label>Minimum hits<select data-control="minimumhits"><option>9</option><option>8</option><option>10</option></select></label><label>Deadline (µs)<select data-control="deadlines"><option>250</option><option>100</option><option>500</option></select></label><label>Baseline<select data-control="baseline"><option>fixed</option><option>ef</option><option>faiss</option></select></label></div><p class="case-links"><a href="service.json">Download paired counts</a> · <a href="https://github.com/limingrui679-design/adaptive-graph-search/blob/main/comparisons/query_service.py">Inspect validation</a></p></div>
+        <div class="case-reading" aria-live="polite"><strong class="case-unit">Loading comparison…</strong><div class="case-bars"></div><p class="case-result"></p><p class="case-method"></p></div>
+      </section>
       <section class="workbench">
         <div class="controls">
           <div>

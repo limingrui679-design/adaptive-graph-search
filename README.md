@@ -8,6 +8,10 @@ Which nearest-neighbour queries benefit from stopping early? This C++20 index se
 
 At the 98% recall target selected on validation data, adaptive search used **1,144,225 fewer distance calculations** than fixed-width search on the same graph. For 4,838 queries, it saved work with the same number of hits inside the exact top-ten radius. On another 436, it saved work and lost hits. Reducing calculations did not translate into lower tail latency on this benchmark: p95 was **341 µs for adaptive search and 178 µs for fixed-width search**. [Paired outcomes](showcase/paired.json) · [Benchmark report](results/REPORT.md)
 
+## What if a correct answer arrives too late?
+
+For the validation-selected 98% operating point, require nine of ten neighbours within **250 µs**. The adaptive rule passed **5,441 of 8,000** held-out queries and the fixed-width graph passed **7,423**. Of the paired queries, 105 passed only with adaptive search and 2,087 only with fixed width. Change the deadline, accuracy requirement or comparator to inspect where the result changes. [Compare deadline-qualified searches](https://limingrui679-design.github.io/adaptive-graph-search/#follow-up) · [Rebuild the paired table](comparisons/query_service.py)
+
 ## Run it
 
 Build the C++20 index and run its tests with `make all test`. Recheck the committed results with `python tools/verify.py results` (requires NumPy). [Complete benchmark setup](PROJECT_GUIDE.md#run-it)
