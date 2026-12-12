@@ -1,0 +1,179 @@
+{
+  "name": "Ranked Retrieval",
+  "key": "search",
+  "ink": "#2e409e",
+  "pale": "#e9ecff",
+  "bg": "#192457",
+  "accent": "#adbaff",
+  "headline": "Go deeper on the right queries.",
+  "context": "SIFT1M  /  4,000 test queries",
+  "cap": "Recall at ten versus a 98.75% target",
+  "nav": "Search costs",
+  "repo": "https://github.com/limingrui679-design/exact-ranked-retrieval/tree/main/product/validation",
+  "tag": "SIFT1M · 4,000 evaluation queries",
+  "title": "Which searches deserve more time?",
+  "lead": "A rule learned from earlier queries spends extra work on 855 searches. It saves 19.65% of distance calculations, yet recall falls from 98.83% in calibration to 98.53% on test queries.",
+  "source": "SIFT1M · archived graph traces / SciFact · separate exact retrieval benchmark",
+  "method": "Split 8,000 traces into 2,000 for fitting, 2,000 for calibration and 4,000 for evaluation. Rank stopping-depth and cost groups by the extra neighbours recovered per distance calculation. The calibration set decides which groups continue to 192 expansions.",
+  "scope": "Only 157 of the 855 continuations improve the top ten. The 21 splits reuse the same queries. These are sensitivity checks on an existing archive. Computation counts and measured paper retrieval latencies have different units.",
+  "views": [
+    {
+      "id": "recall",
+      "label": "Recall",
+      "axis": "Recall at ten on held-out queries",
+      "unit": "percent recall",
+      "note": "Detail scale from 97.5% to 100%. Changing the line leaves the policy fixed.",
+      "question": "What is the price of a missed neighbour?",
+      "read": "At 98.75%, the selective rule misses its target. Its 98.53% recall still beats the 98.37% expected from random continuation at the same average cost.",
+      "rows": [
+        [
+          "Stop early",
+          98.03,
+          null,
+          null,
+          "1,808.3 distance calls per query"
+        ],
+        [
+          "Continue selectively",
+          98.53,
+          null,
+          null,
+          "2,154.7 distance calls per query"
+        ],
+        [
+          "Full search",
+          98.8925,
+          null,
+          null,
+          "2,681.6 distance calls per query"
+        ]
+      ],
+      "goal": 98.75,
+      "step": 0.01,
+      "precision": 3,
+      "direction": "ge"
+    },
+    {
+      "id": "work-saved",
+      "label": "Work saved",
+      "axis": "Distance calculations per query",
+      "unit": "calls per query",
+      "note": "The uniform full run continues to 192 expansions for every query.",
+      "question": "Which approach fits the compute budget?",
+      "read": "A strict cost ceiling may rule out the most exhaustive option. Compare the accepted approaches against recall before choosing a threshold.",
+      "rows": [
+        [
+          "Stop early",
+          1808.3177,
+          null,
+          null,
+          "98.030% recall at ten"
+        ],
+        [
+          "Continue selectively",
+          2154.7387,
+          null,
+          null,
+          "98.530% recall at ten"
+        ],
+        [
+          "Full search",
+          2681.6172,
+          null,
+          null,
+          "98.892% recall at ten"
+        ]
+      ],
+      "goal": 2200,
+      "step": 10,
+      "precision": 1,
+      "direction": "le"
+    },
+    {
+      "id": "target-gap",
+      "label": "Target gap",
+      "axis": "Test recall minus calibration target",
+      "unit": "percentage points",
+      "note": "Each row uses its own calibration target and frozen selection rule.",
+      "question": "Can calibration guarantee the target?",
+      "read": "Only the least demanding target passed on this split. Even continuing every query reaches less than 99% on these test rows.",
+      "rows": [
+        [
+          "98.00% target",
+          0.030000000000001137,
+          null,
+          null,
+          "98.345% calibration · 98.030% test"
+        ],
+        [
+          "98.50% target",
+          -0.24750000000000227,
+          null,
+          null,
+          "98.515% calibration · 98.252% test"
+        ],
+        [
+          "98.75% target",
+          -0.21999999999999886,
+          null,
+          null,
+          "98.830% calibration · 98.530% test"
+        ],
+        [
+          "99.00% target",
+          -0.25499999999999545,
+          null,
+          null,
+          "99.000% calibration · 98.745% test"
+        ]
+      ],
+      "goal": 0,
+      "step": 0.01,
+      "precision": 3,
+      "direction": "ge"
+    },
+    {
+      "id": "split-stability",
+      "label": "Split stability",
+      "axis": "Successful splits out of 21",
+      "unit": "splits",
+      "note": "Success requires reaching the target in calibration and then again on test.",
+      "question": "Does a different split rescue the rule?",
+      "read": "At 99%, only one split clears both stages. In a separate SciFact check, the dense scorer was fastest on 147 of 150 held-out queries. A more complex text router brought no gain.",
+      "rows": [
+        [
+          "98.00% target",
+          21,
+          null,
+          null,
+          "21 qualified in calibration · 21 splits"
+        ],
+        [
+          "98.50% target",
+          17,
+          null,
+          null,
+          "21 qualified in calibration · 21 splits"
+        ],
+        [
+          "98.75% target",
+          16,
+          null,
+          null,
+          "21 qualified in calibration · 21 splits"
+        ],
+        [
+          "99.00% target",
+          1,
+          null,
+          null,
+          "7 qualified in calibration · 21 splits"
+        ]
+      ],
+      "goal": 18,
+      "step": 1,
+      "precision": 0,
+      "direction": "ge"
+    }
+  ]
+}

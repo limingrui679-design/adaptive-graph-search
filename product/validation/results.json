@@ -1,0 +1,295 @@
+{
+  "revisions": {
+    "exact-ranked-retrieval": "fc5858e14d7b4d34e7a9e246eb8eb3b64f0a1dd9",
+    "adaptive-graph-search": "238a298b39ea8aea33d5d75d24f08afebbd79467"
+  },
+  "papers": {
+    "constant": "dense",
+    "rule": [
+      "dense",
+      0,
+      "dense"
+    ],
+    "candidates": 265,
+    "fit": {
+      "queries": 150,
+      "constant_us": 30.3039,
+      "rule_us": 30.3039,
+      "hindsight_us": 30.1815,
+      "slower": 0,
+      "faster": 0,
+      "constant_fastest": 147
+    },
+    "test": {
+      "queries": 150,
+      "constant_us": 30.5197,
+      "rule_us": 30.5197,
+      "hindsight_us": 30.4303,
+      "slower": 0,
+      "faster": 0,
+      "constant_fastest": 147
+    }
+  },
+  "graph": {
+    "train_n": 2000,
+    "calibration_n": 2000,
+    "test_n": 4000,
+    "call_cutoffs": {
+      "24": [
+        350,
+        434
+      ],
+      "48": [
+        750,
+        889
+      ],
+      "96": [
+        1481,
+        1690
+      ]
+    },
+    "ranked_cells": [
+      {
+        "depth": 48,
+        "tertile": 3,
+        "n": 177,
+        "hits": 43,
+        "calls": 341566
+      },
+      {
+        "depth": 96,
+        "tertile": 3,
+        "n": 225,
+        "hits": 38,
+        "calls": 311554
+      },
+      {
+        "depth": 96,
+        "tertile": 2,
+        "n": 227,
+        "hits": 31,
+        "calls": 273923
+      },
+      {
+        "depth": 96,
+        "tertile": 1,
+        "n": 227,
+        "hits": 16,
+        "calls": 204403
+      },
+      {
+        "depth": 48,
+        "tertile": 1,
+        "n": 179,
+        "hits": 13,
+        "calls": 196675
+      },
+      {
+        "depth": 48,
+        "tertile": 2,
+        "n": 180,
+        "hits": 19,
+        "calls": 291581
+      },
+      {
+        "depth": 24,
+        "tertile": 2,
+        "n": 49,
+        "hits": 3,
+        "calls": 64717
+      },
+      {
+        "depth": 24,
+        "tertile": 1,
+        "n": 51,
+        "hits": 2,
+        "calls": 46919
+      },
+      {
+        "depth": 24,
+        "tertile": 3,
+        "n": 50,
+        "hits": 3,
+        "calls": 100792
+      }
+    ],
+    "adaptive": {
+      "cells": 0,
+      "continued": 0,
+      "benefited": 0,
+      "recall_pct": 98.03,
+      "mean_calls": 1808.3177,
+      "hits": 39212,
+      "calls": 7233271
+    },
+    "full": {
+      "cells": 9,
+      "continued": 2619,
+      "benefited": 281,
+      "recall_pct": 98.8925,
+      "mean_calls": 2681.6172,
+      "hits": 39557,
+      "calls": 10726469
+    },
+    "ef128": {
+      "recall_pct": 98.03,
+      "mean_calls": 1941.264
+    },
+    "targets": [
+      {
+        "target_pct": 98,
+        "calibration_feasible": true,
+        "calibration": {
+          "cells": 0,
+          "continued": 0,
+          "benefited": 0,
+          "recall_pct": 98.345,
+          "mean_calls": 1819.4015,
+          "hits": 19669,
+          "calls": 3638803
+        },
+        "test": {
+          "cells": 0,
+          "continued": 0,
+          "benefited": 0,
+          "recall_pct": 98.03,
+          "mean_calls": 1808.3177,
+          "hits": 39212,
+          "calls": 7233271
+        },
+        "met": true,
+        "saved_vs_full_pct": 32.5662,
+        "uniform_expected_recall_pct": 98.03,
+        "vs_uniform_pp": 0.0
+      },
+      {
+        "target_pct": 98.5,
+        "calibration_feasible": true,
+        "calibration": {
+          "cells": 1,
+          "continued": 155,
+          "benefited": 27,
+          "recall_pct": 98.515,
+          "mean_calls": 1970.0035,
+          "hits": 19703,
+          "calls": 3940007
+        },
+        "test": {
+          "cells": 1,
+          "continued": 348,
+          "benefited": 67,
+          "recall_pct": 98.2525,
+          "mean_calls": 1978.8187,
+          "hits": 39301,
+          "calls": 7915275
+        },
+        "met": false,
+        "saved_vs_full_pct": 26.208,
+        "uniform_expected_recall_pct": 98.19839,
+        "vs_uniform_pp": 0.05411
+      },
+      {
+        "target_pct": 98.75,
+        "calibration_feasible": true,
+        "calibration": {
+          "cells": 2,
+          "continued": 402,
+          "benefited": 76,
+          "recall_pct": 98.83,
+          "mean_calls": 2143.054,
+          "hits": 19766,
+          "calls": 4286108
+        },
+        "test": {
+          "cells": 2,
+          "continued": 855,
+          "benefited": 157,
+          "recall_pct": 98.53,
+          "mean_calls": 2154.7387,
+          "hits": 39412,
+          "calls": 8618955
+        },
+        "met": false,
+        "saved_vs_full_pct": 19.6478,
+        "uniform_expected_recall_pct": 98.37214,
+        "vs_uniform_pp": 0.15786
+      },
+      {
+        "target_pct": 99,
+        "calibration_feasible": true,
+        "calibration": {
+          "cells": 4,
+          "continued": 863,
+          "benefited": 110,
+          "recall_pct": 99.0,
+          "mean_calls": 2381.246,
+          "hits": 19800,
+          "calls": 4762492
+        },
+        "test": {
+          "cells": 4,
+          "continued": 1747,
+          "benefited": 233,
+          "recall_pct": 98.745,
+          "mean_calls": 2389.8643,
+          "hits": 39498,
+          "calls": 9559457
+        },
+        "met": false,
+        "saved_vs_full_pct": 10.8797,
+        "uniform_expected_recall_pct": 98.60435,
+        "vs_uniform_pp": 0.14065
+      }
+    ],
+    "sensitivity": [
+      {
+        "target_pct": 98,
+        "partitions": 21,
+        "qualified": 21,
+        "met_when_qualified": 21,
+        "test_recall_range_pct": [
+          98.03,
+          98.4775
+        ],
+        "median_test_recall_pct": 98.1575,
+        "median_vs_uniform_pp": 0.0
+      },
+      {
+        "target_pct": 98.5,
+        "partitions": 21,
+        "qualified": 21,
+        "met_when_qualified": 17,
+        "test_recall_range_pct": [
+          98.2525,
+          98.865
+        ],
+        "median_test_recall_pct": 98.6125,
+        "median_vs_uniform_pp": 0.12901
+      },
+      {
+        "target_pct": 98.75,
+        "partitions": 21,
+        "qualified": 21,
+        "met_when_qualified": 16,
+        "test_recall_range_pct": [
+          98.53,
+          99.0525
+        ],
+        "median_test_recall_pct": 98.8325,
+        "median_vs_uniform_pp": 0.10793
+      },
+      {
+        "target_pct": 99,
+        "partitions": 21,
+        "qualified": 7,
+        "met_when_qualified": 1,
+        "test_recall_range_pct": [
+          98.745,
+          99.0225
+        ],
+        "median_test_recall_pct": 98.9,
+        "median_vs_uniform_pp": 0.06064
+      }
+    ]
+  }
+}

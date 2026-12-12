@@ -16,6 +16,7 @@ let url = o.live + "/";
 const allowed = new Set(Object.keys(o.assets));
 const types = {
   ".html": "text/html",
+  ".png": "image/png",
   ".css": "text/css",
   ".js": "text/javascript",
   ".wasm": "application/wasm",
@@ -116,6 +117,11 @@ async function test(b, w) {
     await view("home");
     rec.head = await l("main h1").first().innerText();
     if (w === 390 || w === 1440) await p.screenshot({ path: tag + "-" + w + ".png" });
+    if (w === 390 || w === 1440) {
+      const { default: checkStudy } = await import("./validation/browser.mjs");
+      rec.validation = await checkStudy(p, true);
+      await p.evaluate(() => window.scrollTo(0, 0));
+    }
     const tabs = await a("_tab").evaluateAll((v) =>
       v.filter((t) => t.closest("nav")).map((b) => b.dataset.v),
     );

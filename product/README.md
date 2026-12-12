@@ -81,3 +81,9 @@ Save a baseline in the relevant view, change one input and open **Compare**. Eac
 
 - **Can we skip more work and keep the ranking?** Run one query against the exhaustive scorer, then switch to a skipping method. Compare the top results before counting additions. Fewer additions do not establish a latency improvement.
 - **What did the extra search buy?** Keep the query fixed. Try another stopping gap, then compare hits and distance calls at the final step. Timing is reported only for measured settings.
+
+## Which searches deserve more time?
+
+A rule learned from earlier queries spends extra work on 855 searches. It saves 19.65% of distance calculations, yet recall falls from 98.83% in calibration to 98.53% on test queries.
+
+[Open the comparison](https://ranked-retrieval.limingrui2.chatgpt.site/?study=recall) · [Data and method](validation/README.md) · [Recomputed results](validation/results.json)

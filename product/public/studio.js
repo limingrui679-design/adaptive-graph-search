@@ -399,7 +399,9 @@ export function start(opts) {
       opts.icon +
       e(opts.brand || cfg.name) +
       "</a>" +
+      '<div class="study-links"><button type="button" class="study-trigger" data-study-open="head" aria-haspopup="dialog" aria-label="Open study · Which searches deserve more time?"><svg viewBox="0 0 22 18" aria-hidden="true" width="19" height="18"><path d="M2 4h17M4 9h11M8 14h12" stroke="currentColor" stroke-width="1.6"/><path d="M12 1v6M7 6v6M17 11v6" stroke="currentColor" stroke-width="3"/></svg>Study</button>' +
       codeLink(active, true) +
+      "</div>" +
       '</div><nav class="tabs" aria-label="Experiments">' +
       tabs
         .map(([k, t]) =>

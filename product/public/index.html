@@ -11,15 +11,54 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./core.css" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./study.css" />
+    <meta name="theme-color" content="#192457" />
+    <meta property="og:site_name" content="Ranked Retrieval" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Ranked Retrieval · Go deeper on the right queries." />
+    <meta
+      property="og:description"
+      content="A rule learned from earlier queries spends extra work on 855 searches. It saves 19.65% of distance calculations, yet recall falls from 98.83% in calibration to 98.53% on test queries."
+    />
+    <meta property="og:image" content="https://ranked-retrieval.limingrui2.chatgpt.site/og.png" />
+    <meta
+      property="og:image:alt"
+      content="Recall at ten versus a 98.75% target. A rule learned from earlier queries spends extra work on 855 searches. It saves 19.65% of distance calculations, yet recall falls from 98.83% in calibration to 98.53% on test queries."
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body data-product="search">
     <a href="#work" class="skip">Skip to experiment</a>
     <header id="nav"></header>
     <main id="work" tabindex="-1"><p role="status">Loading the experiment…</p></main>
+    <section class="study-shelf" aria-labelledby="study-entry">
+      <img
+        loading="lazy"
+        width="1200"
+        height="630"
+        src="/og.png"
+        alt="Recall at ten versus a 98.75% target. A rule learned from earlier queries spends extra work on 855 searches. It saves 19.65% of distance calculations, yet recall falls from 98.83% in calibration to 98.53% on test queries."
+      />
+      <div>
+        <span class="study-kicker">SIFT1M · 4,000 evaluation queries</span>
+        <h2 id="study-entry">Which searches deserve more time?</h2>
+        <p>
+          A rule learned from earlier queries spends extra work on 855 searches. It saves 19.65% of
+          distance calculations, yet recall falls from 98.83% in calibration to 98.53% on test
+          queries.
+        </p>
+        <button type="button" data-study-open="entry" aria-haspopup="dialog">
+          Explore the evidence
+        </button>
+      </div>
+    </section>
     <footer id="sources"></footer>
     <dialog id="library" aria-labelledby="libtitle"></dialog>
     <div id="toast" role="status"></div>
     <noscript>Enable JavaScript to run these experiments in your browser.</noscript>
     <script type="module" src="./app.js"></script>
+    <script type="module" src="./study.js"></script>
   </body>
 </html>
