@@ -1,0 +1,101 @@
+Retrieval data, software and measurement notes
+=============================================
+
+Full-text search
+
+This academic demonstration searches the titles and abstracts of all 5,183
+SciFact records and all 3,633 BEIR NFCorpus records. The browser downloads
+only the selected index. It contains document IDs, titles, excerpts of up to
+20 words, token counts and compressed word frequencies. Query text stays in
+the browser when using this engine.
+
+The index lowercases text and extracts contiguous ASCII letters and digits.
+Repeated query terms count once. Each BM25 term score uses k1 = 1.2 and
+b = 0.75 and is rounded to the nearest millionth before addition. Larger
+totals rank first. Smaller numeric IDs break ties. A score measures lexical
+match. It does not establish medical evidence, truth or clinical relevance.
+
+A live comparison uses five C++17 rankers compiled to WebAssembly. Browsers
+that restrict WebAssembly can run a JavaScript port of all five methods.
+Local times are medians of three batches after warm-up. They cover ranking
+with the active postings in memory. Device, browser, clock precision and
+background activity affect them. Trace creation, query preparation, network
+transfer and rendering are excluded.
+
+Recorded SciFact times come from twelve warm repetitions per query on an
+Apple M4. NFCorpus has recorded work and relevance metrics only. Both use the
+same exact integer rankings. The public evaluation covers 300 SciFact claims
+and 323 NFCorpus questions with published judgments. Those relevance metrics
+apply only to the tested queries. Free-text searches have no inferred labels.
+
+Sources for both collections
+
+Nandan Thakur, Nils Reimers, Andreas Rücklé, Abhishek Srivastava and
+Iryna Gurevych. BEIR, 2021.
+https://arxiv.org/abs/2104.08663
+https://github.com/beir-cellar/beir
+Archive digests and index counts are in benchmark.json.
+
+David Wadden, Shanchuan Lin, Kyle Lo, Lucy Lu Wang, Madeleine van Zuylen,
+Arman Cohan and Hannaneh Hajishirzi. Fact or Fiction. Verifying Scientific
+Claims, 2020. The SciFact abstracts come from Semantic Scholar's S2ORC
+collection, available under ODC-By 1.0. Claims and annotations use CC BY 4.0.
+Original IDs are preserved. Links open a title search.
+https://aclanthology.org/2020.emnlp-main.609/
+https://github.com/allenai/scifact/blob/master/LICENSE.md
+https://opendatacommons.org/licenses/by/1-0/
+https://creativecommons.org/licenses/by/4.0/
+https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip
+
+Vera Boteva, Demian Gholipour, Artem Sokolov and Stefan Riezler.
+A Full-Text Learning to Rank Dataset for Medical Information Retrieval.
+ECIR, 2016. This academic demonstration uses the BEIR subset of NFCorpus.
+The authors describe academic use on the dataset page. BEIR lists CC BY-SA
+4.0 on its dataset card. The derived NFCorpus index carries that attribution
+and share-alike notice. MED identifiers are sorted by numeric suffix.
+Links use PubMed or PubMed Central IDs when present, otherwise a title search.
+https://www.cl.uni-heidelberg.de/statnlpgroup/nfcorpus/
+https://huggingface.co/datasets/BeIR/nfcorpus
+https://creativecommons.org/licenses/by-sa/4.0/
+https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/nfcorpus.zip
+
+Graph replay
+
+ANN-Benchmarks SIFT1M has 1,000,000 vectors with 128 components each.
+The benchmark uses 2,000 calibration queries and 8,000 held-out queries.
+The browser receives five selected paths and aggregate tables. It does not
+download the original vectors. Each path records actual base-layer node
+expansions on a rebuilt C++ graph. A discovery edge links a node to the
+expansion that first measured it. Distances and the tenth-neighbor radius
+are squared Euclidean distances. The query starts with an upper-layer
+descent and ends with six direct checks for otherwise unreachable vectors.
+
+Replaying a different stopping condition uses a recorded prefix of up to
+192 expansions. Latency is reported only for measured operating points.
+Held-out graph times use three single-threaded passes on an Apple M4.
+The exhaustive latency reference uses a fixed 200-query subset. Radius
+recall credits a returned neighbor at the exact tenth distance even if a
+tie changes its ID. The five illustrative paths include an early stop with
+two missed hits and a full-budget run with two extra hits over ef = 128.
+The aggregate tables cover the complete evaluation split.
+
+https://github.com/erikbern/ann-benchmarks#data-sets
+https://ann-benchmarks.com/sift-128-euclidean.hdf5
+https://arxiv.org/abs/1603.09320
+The original data fingerprint and machine metadata are in graph.json.
+
+Original projects
+
+Exact Ranked Retrieval. Mingrui Li and contributors, 2026. MIT.
+https://github.com/limingrui679-design/exact-ranked-retrieval
+https://github.com/limingrui679-design/exact-ranked-retrieval/blob/main/PROTOCOL.md
+
+Adaptive Graph Search. Adaptive Graph Search contributors, 2026. MIT.
+https://github.com/limingrui679-design/adaptive-graph-search
+https://github.com/limingrui679-design/adaptive-graph-search/blob/main/PROTOCOL.md
+
+The browser adapter adds selected-posting input, work traces, a JavaScript
+fallback and local timers. The graph adapter records discovery order and
+replays stopping decisions. The WASI SDK 25.0 runtime includes LLVM and
+wasi-libc components. Adjacent license notices are retrieval-LICENSE.txt,
+graph-LICENSE.txt, llvm-project-LICENSE.txt and wasi-libc-LICENSE.txt.

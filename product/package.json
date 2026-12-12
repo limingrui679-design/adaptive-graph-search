@@ -1,0 +1,17 @@
+{
+  "name": "ranked-retrieval-product",
+  "private": true,
+  "dependencies": {
+    "playwright": "1.62.1"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node verify-assets.mjs && node verify.mjs && node verify-graph.mjs",
+    "test:browser": "node browser.cjs && node verify-browser.cjs",
+    "verify:live": "node browser.cjs --live",
+    "record": "node verify-assets.mjs --record"
+  }
+}

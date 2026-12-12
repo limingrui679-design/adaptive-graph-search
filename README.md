@@ -1,5 +1,18 @@
 # Adaptive Graph Search
 
+**[Live Demo · Vector search](https://ranked-retrieval.limingrui2.chatgpt.site/#graph)**  ·  [Source](product/public/)  ·  [Architecture & walkthrough](product/README.md)  ·  [Test runs](https://github.com/limingrui679-design/adaptive-graph-search/actions/workflows/product.yml)
+
+Replay the same nearest-neighbour query under different stopping rules. See exactly which neighbours are lost to early stopping.
+
+<details>
+<summary>Preview on desktop and mobile</summary>
+
+[![Adaptive Graph Search · Vector search on desktop](product/screens/desktop.png)](https://ranked-retrieval.limingrui2.chatgpt.site/#graph)
+
+[Mobile view](product/screens/mobile.png) · [Reproduce these results](product/README.md#verification)
+
+</details>
+
 Which nearest-neighbour queries benefit from stopping early? This C++20 index searches one million SIFT image descriptors. Its adaptive policy checks whether the ten closest candidates have stabilised before deciding to explore more of the graph.
 
 [**Explore 8,000 matched queries**](https://limingrui679-design.github.io/adaptive-graph-search/) · [Project guide](PROJECT_GUIDE.md) · [Search implementation](src/index.cpp)

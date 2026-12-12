@@ -1,0 +1,10 @@
+node_modules/
+.artifacts/
+.build/
+.inputs/
+__pycache__/
+cache/*
+!cache/scifact/
+!cache/nfcorpus/
+cache/*/*
+!cache/*/reference.json

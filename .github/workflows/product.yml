@@ -1,0 +1,28 @@
+name: Product verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  product:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: product
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Check data snapshots and compare algorithms
+        run: npm test
+      - name: Install pinned browser driver
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exercise controls, responsive layout, downloads and repository links
+        run: npm run test:browser

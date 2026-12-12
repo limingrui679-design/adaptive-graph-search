@@ -1,0 +1,38 @@
+{
+  "key": "search",
+  "live": "https://ranked-retrieval.limingrui2.chatgpt.site",
+  "repos": [
+    {
+      "name": "limingrui679-design/exact-ranked-retrieval",
+      "revision": "1961741e742c281fbf1a119f872677ffb8ed2488"
+    },
+    {
+      "name": "limingrui679-design/adaptive-graph-search",
+      "revision": "71a59c4f4baa8dd8b70f267f4c78efcd751f4ae4"
+    }
+  ],
+  "tabs": {
+    "papers": 0,
+    "graph": 1
+  },
+  "assets": {
+    "app.js": "fe006a121ae5502a04e9794f1e2eb0c57a63fef655b9c74f4f777ca6f1f8f27e",
+    "benchmark.json": "b695f4341389528efdf9f07e976e8f82c5bfae0730ae35028e9a803caee3fc40",
+    "config.js": "c55746d125a75ca38030990c96bb50b420a208da5974dcb673bc8f8895d7866d",
+    "core.css": "828c333e2d488e6dc002e2f7f62d603e36646b8ff7a7b774b892c723f8307bda",
+    "fallback.js": "4df8ccf485852fda88d2128597b271a265efa58f7ec168d38e7e99a0cb0e8a4f",
+    "graph-LICENSE.txt": "f143b707dd196ba97ae675f052c678eac0cc050adb30ae48e3ea95f2dde1b9ff",
+    "graph.json": "a1e0533554e03034ceff7c322f63f3bc5962484ec1577e15ff88ec403d368233",
+    "index.html": "8e7267f466f7cf178d181c2a46b8c20b6912aca2e70916c554792fa9630c3afc",
+    "llvm-project-LICENSE.txt": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+    "nfcorpus.bin": "557ac4a735bbc49d34eda2be3957d586e4fa8a5cf073d31f9f610bda5a4e0437",
+    "rank.wasm": "84a0b02b298c883aebe777f95a126ecf5e2403b9b1175bc9febc93e87ca30dc4",
+    "retrieval-LICENSE.txt": "46375c97839283e98622ae37e43887490effa6dd5beeff64608e503e3d837f39",
+    "scifact.bin": "00a5d103faca686f2e482102b7cfc1d2c75e5a39214f386b960bde72ca5d8dcf",
+    "search.js": "bd5ec078f78f284dd1c87b464c6e1f7106b87a1cc17e05410c5c7ab8dbdf3327",
+    "sources.txt": "56f0d34e9f861773300cfc55f77a86035cf40a45dd84168f9cce7aabcb9ddb26",
+    "studio.js": "215c905eac80c985f674fdce78776cb5224d0b8bacee5c7ba13a276ede365f2c",
+    "style.css": "2b4e28ff74e6eaf12ca12902bdc2cb2da5cb79796c75b43ca779992cfa5a0437",
+    "wasi-libc-LICENSE.txt": "0e1d512fbcb7b8defbcb7f1d23ac163d60ad029bd01f236bf912637421dcd02c"
+  }
+}
