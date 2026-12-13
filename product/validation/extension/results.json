@@ -1,0 +1,323 @@
+{
+  "title": "Does adaptive search cut both median and tail latency?",
+  "answer": "At 99.572% recall with a warm cache, adaptive search cut the median from 9.33 to 7.38 µs, but raised the 95th percentile from 16.88 to 22.46 µs.",
+  "metric": "95th percentile latency (µs)",
+  "unit": " µs",
+  "digits": 2,
+  "rows": [
+    [
+      "Warm · Fixed mix",
+      16.875,
+      "Median 9.333 µs · 99.572% recall · 27,648 paired trials"
+    ],
+    [
+      "Warm · Adaptive",
+      22.459,
+      "Median 7.375 µs · 99.572% recall · 27,648 paired trials"
+    ],
+    [
+      "Swept · Fixed mix",
+      70.667,
+      "Median 35.791 µs · 99.572% recall · 27,648 paired trials"
+    ],
+    [
+      "Swept · Adaptive",
+      82.542,
+      "Median 32.667 µs · 99.572% recall · 27,648 paired trials"
+    ]
+  ],
+  "method": "One Apple M4 worker timed 165,888 C++ searches in randomized order over 3,072 MNIST queries, three graphs and three passes. Each call followed a warm repeat or a 64 MiB cache sweep. We mixed measured 36- and 48-step latency distributions to match aggregate recall exactly.",
+  "boundary": "The matched mix uses observed recall for comparison. A calibration-only mix is reported separately. The sweep perturbs caches without guaranteeing eviction.",
+  "source": "MNIST · C++ graph queries and paired timing archive",
+  "sourceUrl": "https://github.com/cvdfoundation/mnist",
+  "details": {
+    "timing_sha256": "a4c8e73eef08f0d70503a5ca8d1cacc6b1823319efbea0a08c7700280db85abe",
+    "pins": {
+      "src/index.cpp": "f7fb458ce12474426b1ffad1aa37da14172b3dfb561098812c25ee5129eddfeb",
+      "src/index.hpp": "6dfb40a66c69b1ba64b55e5097c616710fea92088b48bc28c4ce995f4b2aab79",
+      "product/validation/replication/experiment.py": "eaa238c430d51f9d41399df2a53fdd5718e543059264ece8b5762ccc4479efce",
+      "product/validation/replication/mnist.csv.gz": "5499df945c5bbfa974fad604ed9181ee22a24ac522ad44cd77123f4ad40c1f2f"
+    },
+    "first_position_counts": [
+      4696,
+      4655,
+      4590,
+      4541,
+      4580,
+      4586
+    ],
+    "seed_order": [
+      7,
+      37,
+      101
+    ],
+    "calibration_hits": [
+      30521,
+      30623,
+      30575
+    ],
+    "test_hits": [
+      91674,
+      91932,
+      91766
+    ],
+    "test_recall_pct": [
+      99.472656,
+      99.752604,
+      99.572483
+    ],
+    "test_probability_48": 0.35658915,
+    "calibration_probability_48": 0.52941176,
+    "test_pct_for_frozen_mix": 99.620864,
+    "Warm": {
+      "fixed_adaptive_us": [
+        [
+          9.333,
+          16.875
+        ],
+        [
+          7.375,
+          22.459
+        ]
+      ],
+      "frozen_weight_us": [
+        [
+          9.75,
+          17.625
+        ],
+        [
+          7.375,
+          22.459
+        ]
+      ],
+      "graph_passes_us": [
+        [
+          [
+            10.959,
+            21.125
+          ],
+          [
+            8.666,
+            28.042
+          ]
+        ],
+        [
+          [
+            11.083,
+            21.917
+          ],
+          [
+            8.75,
+            28.292
+          ]
+        ],
+        [
+          [
+            10.291,
+            19.125
+          ],
+          [
+            8.041,
+            25.292
+          ]
+        ],
+        [
+          [
+            8.75,
+            14.666
+          ],
+          [
+            6.792,
+            19.792
+          ]
+        ],
+        [
+          [
+            8.75,
+            14.625
+          ],
+          [
+            6.792,
+            19.959
+          ]
+        ],
+        [
+          [
+            8.75,
+            14.791
+          ],
+          [
+            6.834,
+            20.541
+          ]
+        ],
+        [
+          [
+            8.667,
+            14.417
+          ],
+          [
+            6.75,
+            20.125
+          ]
+        ],
+        [
+          [
+            8.667,
+            14.542
+          ],
+          [
+            6.709,
+            20.042
+          ]
+        ],
+        [
+          [
+            8.708,
+            14.625
+          ],
+          [
+            6.792,
+            20.292
+          ]
+        ]
+      ],
+      "supported_draws": 1013,
+      "delta_us_95": [
+        [
+          -2.571,
+          -1.292
+        ],
+        [
+          4.3873,
+          7.0294
+        ]
+      ]
+    },
+    "Swept": {
+      "fixed_adaptive_us": [
+        [
+          35.791,
+          70.667
+        ],
+        [
+          32.667,
+          82.542
+        ]
+      ],
+      "frozen_weight_us": [
+        [
+          37.125,
+          72.792
+        ],
+        [
+          32.667,
+          82.542
+        ]
+      ],
+      "graph_passes_us": [
+        [
+          [
+            40.875,
+            91.75
+          ],
+          [
+            36.25,
+            99.5
+          ]
+        ],
+        [
+          [
+            39.208,
+            101.792
+          ],
+          [
+            36.0,
+            109.541
+          ]
+        ],
+        [
+          [
+            41.042,
+            80.708
+          ],
+          [
+            36.375,
+            95.375
+          ]
+        ],
+        [
+          [
+            35.291,
+            63.958
+          ],
+          [
+            31.875,
+            75.958
+          ]
+        ],
+        [
+          [
+            34.917,
+            64.375
+          ],
+          [
+            31.458,
+            74.542
+          ]
+        ],
+        [
+          [
+            34.25,
+            63.792
+          ],
+          [
+            31.084,
+            74.292
+          ]
+        ],
+        [
+          [
+            33.625,
+            62.583
+          ],
+          [
+            30.833,
+            73.0
+          ]
+        ],
+        [
+          [
+            33.833,
+            62.5
+          ],
+          [
+            30.667,
+            71.542
+          ]
+        ],
+        [
+          [
+            33.75,
+            62.584
+          ],
+          [
+            30.458,
+            71.625
+          ]
+        ]
+      ],
+      "supported_draws": 1013,
+      "delta_us_95": [
+        [
+          -5.0,
+          -0.875
+        ],
+        [
+          8.667,
+          16.75
+        ]
+      ]
+    }
+  }
+}

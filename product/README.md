@@ -97,3 +97,15 @@ Three C++ graphs indexed 16,000 digit images. Exhaustive search supplied the tru
 Distance counts omit controller and memory costs. The learned rule replays recorded search prefixes. Its expected cost match uses test work counts, with no test labels.
 
 [Compare the results](https://ranked-retrieval.limingrui2.chatgpt.site/?replica=0.0) · [Reproduce the check](validation/replication/README.md) · [Aggregate results](validation/replication/results.json)
+
+## Does adaptive search cut both median and tail latency?
+
+At 99.572% recall with a warm cache, adaptive search cut the median from 9.33 to 7.38 µs, but raised the 95th percentile from 16.88 to 22.46 µs.
+
+One Apple M4 worker timed 165,888 C++ searches in randomized order over 3,072 MNIST queries, three graphs and three passes. Each call followed a warm repeat or a 64 MiB cache sweep. We mixed measured 36- and 48-step latency distributions to match aggregate recall exactly.
+
+The matched mix uses observed recall for comparison. A calibration-only mix is reported separately. The sweep perturbs caches without guaranteeing eviction.
+
+[Explore all 5 comparisons](https://ranked-retrieval.limingrui2.chatgpt.site/?test=0.0) · [Run the experiment](validation/extension/README.md) · [Inspect the results](validation/extension/results.json)
+
+Run `python3 product/validation/extension/views.py --check` from the repository root with Python 3.11+ to compare every chart with the checked results. Omit `--check` to rebuild the views.
