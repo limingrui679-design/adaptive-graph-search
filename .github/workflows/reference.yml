@@ -12,6 +12,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m comparisons.check
+      - name: Rebuild both host summaries and check the paired deadline reversal
+        run: python -m comparisons.host_shift
       - name: Verify both timing schedules against archived search outputs
         run: |
           python -m comparisons.timing_report

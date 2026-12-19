@@ -1,0 +1,72 @@
+{
+  "macos": {
+    "worst_case": {
+      "first_nonstrict_ns": 61979,
+      "before": 1,
+      "at": 0
+    },
+    "adaptive_minus_ef_passes": [
+      -1603,
+      -1832,
+      -1701,
+      -1284,
+      -1881,
+      -1573,
+      -1638,
+      -1801
+    ],
+    "first": -1990,
+    "second": -1760
+  },
+  "ubuntu": {
+    "worst_case": {
+      "first_nonstrict_ns": 6712,
+      "before": 1,
+      "at": -1
+    },
+    "adaptive_minus_ef_passes": [
+      831,
+      715,
+      437,
+      389,
+      487,
+      740,
+      563,
+      757
+    ],
+    "first": 911,
+    "second": 310
+  },
+  "order": [
+    "neither",
+    "ef_only",
+    "adaptive_only",
+    "both"
+  ],
+  "mac_rows_ubuntu_columns": [
+    [
+      368,
+      31,
+      6,
+      3
+    ],
+    [
+      1572,
+      793,
+      93,
+      67
+    ],
+    [
+      4,
+      4,
+      71,
+      93
+    ],
+    [
+      10,
+      61,
+      1333,
+      3491
+    ]
+  ]
+}

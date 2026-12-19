@@ -1,0 +1,29 @@
+{
+  "architecture": "x86_64",
+  "block": 80,
+  "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "inputs": {
+    "base.u8": "e6a495a8d137af170fc8aa76ce470e2d53c37901e5dc7d0840f5841fdcb0789a",
+    "graph.bin": "fcaaeff1e75720c7039148e1438502584cd794cc58e67a15f9021c21481809aa",
+    "queries.u8": "6b237865cfb1267f98dd5d5cb636ff98449e30a3d7daaf0894f44c199c0edbaf",
+    "test.ids": "332b0cbb606794eb3a5f69381ba77ae98f0ece090d62b6adaedf24fb5e6804d7",
+    "validation.ids": "73f7f0af31560c5a5e14ea46e9845daca4501e9617c35e9575c89b621abf9881"
+  },
+  "job_attempt": "1",
+  "numpy": "2.2.6",
+  "os": "Linux 7.0.0-1020-azure",
+  "outputs": {
+    "adaptive-192-0.16": "6a8bbf9c38a877edb42bf870459e2c5e07f10cd0139310a3c06b5859b4278ae4",
+    "ef-128-0": "7e5ee053cbe9a4fc09ba7cf445f0cad94666601b87d42b8f3c72cc95f216700a"
+  },
+  "passes": 8,
+  "python": "3.12.16",
+  "revision": "fe4057f07e3acaf8a54a72b883a9e13ff9f8ce96",
+  "run": "50502803527",
+  "seed": 20261219,
+  "source": "dd6f0a6ed6b7ebb8934680f861a33ed01ff33991eaee4fd60914d854a0ca5984",
+  "threads": 1,
+  "timings_sha256": "b44f690114d4344ee510597a6ff560af5651c2e7dc336187632addab1535e49c",
+  "warmup": 256
+}

@@ -25,6 +25,10 @@ At the 98% recall target selected on validation data, adaptive search used **1,1
 
 For the validation-selected 98% operating point, require nine of ten neighbours within **250 µs**. The adaptive rule passed **5,441 of 8,000** held-out queries and the fixed-width graph passed **7,423**. Of the paired queries, 105 passed only with adaptive search and 2,087 only with fixed width. Change the deadline, accuracy requirement or comparator to inspect where the result changes. [Compare deadline-qualified searches](https://limingrui679-design.github.io/adaptive-graph-search/#follow-up) · [Rebuild the paired table](comparisons/query_service.py)
 
+## Would the same deployment choice work on a second host?
+
+At 250 µs and nine required hits, fixed-width search served **2,353 more queries** on the macOS runner. Adaptive search served **614 more** on the Linux runner. Both hosts rebuilt the same graph, returned the same ordered neighbours per method and favoured fixed width for p95 latency. The deadline fell in different parts of the latency distributions. [Inspect the crossover and the timing sensitivity](comparisons/PORTABILITY.md) · [Paired queries](comparisons/hosts/paired.json)
+
 ## Run it
 
 Build the C++20 index and run its tests with `make all test`. Recheck the committed results with `python tools/verify.py results` (requires NumPy). [Complete benchmark setup](PROJECT_GUIDE.md#run-it)

@@ -1,0 +1,70 @@
+{
+  "adaptive": {
+    "by_position_250": {
+      "first": 5140,
+      "second": 5169
+    },
+    "p50_us": 205.87,
+    "p95_us": 433.6095,
+    "per_pass_250": [
+      5112,
+      5114,
+      5124,
+      5144,
+      5113,
+      5098,
+      5139,
+      5106
+    ],
+    "radius_hits": 78513
+  },
+  "deadlines_us": {
+    "100": {
+      "adaptive": 1303,
+      "adaptive_only": 1294,
+      "both": 9,
+      "delta": 1294,
+      "ef": 9,
+      "ef_only": 0,
+      "neither": 6697
+    },
+    "250": {
+      "adaptive": 5157,
+      "adaptive_only": 1503,
+      "both": 3654,
+      "delta": 614,
+      "ef": 4543,
+      "ef_only": 889,
+      "neither": 1954
+    },
+    "500": {
+      "adaptive": 7771,
+      "adaptive_only": 118,
+      "both": 7653,
+      "delta": 41,
+      "ef": 7730,
+      "ef_only": 77,
+      "neither": 152
+    }
+  },
+  "ef": {
+    "by_position_250": {
+      "first": 4229,
+      "second": 4859
+    },
+    "p50_us": 243.572,
+    "p95_us": 288.1143,
+    "per_pass_250": [
+      4281,
+      4399,
+      4687,
+      4755,
+      4626,
+      4358,
+      4576,
+      4349
+    ],
+    "radius_hits": 78537
+  },
+  "queries": 8000
+}
