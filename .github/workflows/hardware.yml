@@ -1,0 +1,60 @@
+name: Rebuild and time SIFT1M
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hardware.yml'
+      - 'src/**'
+      - 'Makefile'
+      - 'comparisons/hardware.py'
+      - 'comparisons/measure_checkpoints.py'
+      - 'tools/prepare.py'
+      - 'tools/benchmark.py'
+      - 'results/source.json'
+      - 'results/selection.json'
+      - 'results/observations/adaptive-192-0.16.csv.gz'
+      - 'results/observations/ef-128-0.csv.gz'
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      VECLIB_MAXIMUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Build and verify both native policies
+        run: |
+          python -m pip install numpy==2.2.6 h5py==3.14.0 faiss-cpu==1.13.2
+          make -B all test
+          python -m unittest discover -s tests -p test_hardware.py
+      - name: Prepare the original descriptors and rebuild the graph
+        run: |
+          curl -fSL --retry 3 --max-time 720 -o "$RUNNER_TEMP/sift.hdf5" https://ann-benchmarks.com/sift-128-euclidean.hdf5
+          python tools/prepare.py data --source "$RUNNER_TEMP/sift.hdf5"
+          build/ann build data/base.u8 data/graph.bin 16 80 731
+      - name: Measure both policies in balanced order
+        run: |
+          python -m comparisons.hardware measure data runs/host
+          python -m comparisons.hardware check runs/host
+          cat runs/host/run.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: sift-${{ matrix.os }}
+          path: runs/host/
+          if-no-files-found: error
+          retention-days: 30
