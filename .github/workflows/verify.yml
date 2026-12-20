@@ -27,6 +27,8 @@ jobs:
       - run: python tools/verify.py results
       - run: python -m comparisons.query_tradeoff
       - run: python -m comparisons.query_service
+      - run: python -m comparisons.batch.study
+      - run: python -m comparisons.batch.view
       - name: Rebuild and verify the official UCI Optdigits transfer split
         run: |
           python -m comparisons.optical_digits --observations "$RUNNER_TEMP/digits.csv.gz" > "$RUNNER_TEMP/digits-summary.csv"

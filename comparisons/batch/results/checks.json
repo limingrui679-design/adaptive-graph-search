@@ -1,0 +1,47 @@
+{
+  "fashion-101.csv.gz": {
+    "allocations_sha256": "f3ea946f1567a2523771c2688ac7b353083830bd8df25e8ff3f1254015abefcc",
+    "priorities_sha256": "733a7329cabf90ebf137fc1ed60f1c184c1592a6fd802c68c8e3481672be3957",
+    "rows_sha256": "3a540849660745e5b7b451c9bf7b00eb6cedd7a982886d56c09235153ef042aa"
+  },
+  "fashion-37.csv.gz": {
+    "allocations_sha256": "a4c9f204619c43bc2b550e114861e773f32079b7e1f93ff5576ccb4a36797993",
+    "priorities_sha256": "c72063201fcf6b2871aeab027414afe5868949cbf9e604d5adf96662698d94a7",
+    "rows_sha256": "33cfd6e062af528141adcbbc9234f1e04946ccc8e766f1dc832f7d14b0b82ddb"
+  },
+  "fashion-7.csv.gz": {
+    "allocations_sha256": "eda74cf055854b7ddcbc03ccfacebb47c4c39620ac781b2b1b9245b6bee0a73e",
+    "priorities_sha256": "656f8128e0d747e817a5fd1b842d753a256af7189f8e94e64ec9a041d480c0ee",
+    "rows_sha256": "7c2a6f47c59df46ffe24dad542ad7da9afb6b39dde121b8bf499b9b5c62f9d83"
+  },
+  "kuzushiji-101.csv.gz": {
+    "allocations_sha256": "abf2f7b7e1e841ce3e0190e504cfa922fea7d1f2a510a02842d2e9f837639ec5",
+    "priorities_sha256": "e03479defb6033fc9860e82131ace5b01826939d7ba00eddd55d7f0429e20dc9",
+    "rows_sha256": "867a705e4e6c5608ba73489de0da0b3f889a17e8f9e8a58c6ae876718bb00ef7"
+  },
+  "kuzushiji-37.csv.gz": {
+    "allocations_sha256": "0713fb580c661ded154cb6bec9fa69ad9fd89676ed9e05975eb973aad7d971b6",
+    "priorities_sha256": "04c1ccc340ffe29644a350b422242b814591674c93c4f3daa0c3d5e269260d04",
+    "rows_sha256": "cd4e3e3ef4aa254ad43c983776e52c2686912f9ea9f8d7bcfafa586fc804cd26"
+  },
+  "kuzushiji-7.csv.gz": {
+    "allocations_sha256": "c2cdde4e55a184577cbeff8237bc7c01b5c3a464b6fa5ef1e0c523276e03f92e",
+    "priorities_sha256": "33aedbd4927c09c1cefdf3f1327b702feb2f76134961b2fdedd793579b28b9bf",
+    "rows_sha256": "bf88c81fbf95d9654ce68e2a7589c28b961614c7bda39c4cdd595c0494408808"
+  },
+  "mnist-101.csv.gz": {
+    "allocations_sha256": "4e7753cc016571447dc8512eb8f61fec3b2a6a64f1c1ef19d3a2d1dbc721b0a6",
+    "priorities_sha256": "e552f2eaaf415852c12aa552973920a40f34cadda642991954e705e089568252",
+    "rows_sha256": "d0a3b3dcddd5b1f255254dac3e6f96fbfd7226ab3287c4f0a29cc281120c0051"
+  },
+  "mnist-37.csv.gz": {
+    "allocations_sha256": "8a9f326a133bf7dd4b14ac5c5066b7d7c6e7a76551732da554edb3e80560439a",
+    "priorities_sha256": "39d9bd24e2b031af5626c685f0591ff3bb8ad1760bc3cde7d17b8fb7250d5027",
+    "rows_sha256": "bfb04dba9817968265e7838c28076c5805d0ea45ce4ec8630c01c01b4af85840"
+  },
+  "mnist-7.csv.gz": {
+    "allocations_sha256": "08dadb43243afbc97da63094d5ed7acddb4c92882e21af68c296e091167f920e",
+    "priorities_sha256": "167a17263cec83a455861b7e07dea33ef41ff393255710c25f3a01bdba4d3411",
+    "rows_sha256": "8cf2f2a6027f8875bac1fab1c49ba10f0e5024e1b252213a310c68002146c0c5"
+  }
+}

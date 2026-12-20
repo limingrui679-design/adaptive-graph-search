@@ -1,0 +1,35 @@
+{
+  "fashion": {
+    "base_sha256": "b7de94a50bee9162a7960f810f12c5bfdf6f25646f2d22a714d2734fa4c736e3",
+    "discarded_queries": 0,
+    "index_101": "e15e1cf1ea6e942c86b7ec05162cb47a4001c00b203dd721b799b0f908e84434",
+    "index_37": "fbf2dedcebaf68acf94417ffb77644ce016174d61713055c62a65f55737ab082",
+    "index_7": "397703792f618d052e89c88664087c730f81647a8a95e924327c33df5f6146b6",
+    "queries_sha256": "b8b3f4f714a0115fe523e164738e8d47aeaf2a8674b970863b56aa8ef5718b34",
+    "source": "https://raw.githubusercontent.com/zalandoresearch/fashion-mnist/master/data/fashion/",
+    "test_sha256": "346e55b948d973a97e58d2351dde16a484bd415d4595297633bb08f03db6a073",
+    "train_sha256": "3aede38d61863908ad78613f6a32ed271626dd12800ba2636569512369268a84"
+  },
+  "kuzushiji": {
+    "base_sha256": "7981ef434588c921333fe0d852c6848cab8c1deeac3ba43b0208a2bb064f2839",
+    "discarded_queries": 0,
+    "index_101": "d8b92a55e191400b90167e0e169a4d7f89040bb1db56abe6f413470049b24daf",
+    "index_37": "fb72fb278efe0e02a405a897c2b92e06acc184debf527cc37842a1ef4df64a61",
+    "index_7": "cbbfb67b2d7b3a7e9c405b0633b68401ced5e02a02b92c10dd98c5838fc2158b",
+    "queries_sha256": "b84c536581d282939886db604263c95ea4446b0b784796842e2e5c7b962675a2",
+    "source": "https://codh.rois.ac.jp/kmnist/dataset/kmnist/",
+    "test_sha256": "edd7a857845ad6bb1d0ba43fe7e794d164fe2dce499a1694695a792adfac43c5",
+    "train_sha256": "51467d22d8cc72929e2a028a0428f2086b092bb31cfb79c69cc0a90ce135fde4"
+  },
+  "mnist": {
+    "base_sha256": "3e2f99760392f8cb60623d5339f2a9deef35fa30d8f498df1143c1d4a30307b3",
+    "discarded_queries": 0,
+    "index_101": "9453c944335e01872e13f60e9b66ba8cb31001e895a2f961f0abf1d495a67028",
+    "index_37": "62b93689458961fe796ea85dcd603fe23becde7e70146f580d3676c5c23c59bf",
+    "index_7": "67313947f86cefd5fd88bb2c1f17aea3fbe77d9dad84ff496bc817e9cd383bbc",
+    "queries_sha256": "9f1f31fd26942d44008ae6c06c450586ade76f5c2e3de497f7567e3575bed5cc",
+    "source": "https://storage.googleapis.com/cvdf-datasets/mnist/",
+    "test_sha256": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6",
+    "train_sha256": "440fcabf73cc546fa21475e81ea370265605f56be210a4024d2ca8f203523609"
+  }
+}
