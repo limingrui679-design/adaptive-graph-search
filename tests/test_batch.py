@@ -23,6 +23,39 @@ from comparisons.batch.study import (
 
 
 class SchedulingChecks(unittest.TestCase):
+    def test_full_batches_only_and_no_neighbour_interference(self):
+        rng = np.random.default_rng(941)
+        trial = rng.integers(1, 12, size=(96, 8, 6))
+        for length in [0, 1, 31, 33, 65, 95]:
+            with self.assertRaises(ValueError):
+                replay(trial[:length], None)
+        for table in [None, rng.integers(0, 12, (7, 12))]:
+            path = replay(trial, table)
+            for i in range(0, 96, 32):
+                np.testing.assert_array_equal(
+                    replay(trial[i : i + 32], table), path[:, i : i + 32]
+                )
+
+    def test_million_vector_summary_and_rejected_edits(self):
+        import json
+
+        from comparisons.batch.scale import ARCHIVE, DEST, frozen, summary, verify_rows
+
+        raw = np.loadtxt(
+            DEST / ARCHIVE, skiprows=1, delimiter=",", dtype=np.int64
+        ).reshape(8000, 8, 6)
+        verify_rows(raw)
+        expected = json.loads((DEST / "sift.json").read_bytes())["scores"]
+        self.assertEqual(summary(raw, allocations(frozen(), raw)), expected)
+        broken = raw.copy()
+        broken[0, 0, 5] = 11
+        with self.assertRaises(ValueError):
+            verify_rows(broken)
+        broken = raw.copy()
+        broken[-1, 0, 0] += 1
+        with self.assertRaises(ValueError):
+            verify_rows(broken)
+
     def test_knapsack_matches_all_triplets(self):
         rng = np.random.default_rng(59)
         profiles = np.sort(rng.integers(11, size=(10, 3, 8)), axis=-1)

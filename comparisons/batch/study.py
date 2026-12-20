@@ -50,10 +50,14 @@ def fit(training, multi):
 
 def replay(rows, table):
     # A batch has 32 independently pausable paths. Current signal only.
-    require(rows.shape == (TEST, STAGES, 6), "invalid test slice")
+    count = len(rows)
+    require(
+        count > 0 and count % WIDTH == 0 and rows.shape == (count, STAGES, 6),
+        "invalid test slice",
+    )
     ratio, cell = features(rows)
-    pos = np.zeros(TEST, dtype=np.int64)
-    index = np.arange(TEST)
+    pos = np.zeros(count, dtype=np.int64)
+    index = np.arange(count)
     history = []
     for step in range(1, WIDTH * 6 + 1):
         current = np.minimum(pos, 6)
@@ -67,7 +71,7 @@ def replay(rows, table):
         if table is None:
             highest = rank == rank.max(axis=1, keepdims=True)
             rank = np.where(highest, -pos.reshape(-1, WIDTH), -1000)
-        chosen = rank.argmax(axis=1) + np.arange(GROUPS) * WIDTH
+        chosen = rank.argmax(axis=1) + np.arange(count // WIDTH) * WIDTH
         pos[chosen] += 1
         if step % (2 * WIDTH) == 0:
             history.append(pos.copy())
@@ -75,12 +79,12 @@ def replay(rows, table):
 
 
 def allocations(table, obs):
-    equal = np.repeat(np.array([2, 4, 6])[:, None], TEST, axis=1)
+    equal = np.repeat(np.array([2, 4, 6])[:, None], len(obs), axis=1)
     paths = np.stack([equal, replay(obs, None), *(replay(obs, t) for t in table)])
     require(np.all(paths >= 0) and np.all(paths <= 7), "work bounds")
     require(
         np.all(
-            paths.reshape(5, 3, GROUPS, WIDTH).sum(axis=3)
+            paths.reshape(5, 3, -1, WIDTH).sum(axis=3)
             == np.array([2, 4, 6])[:, None] * WIDTH
         ),
         "batch imbalance",

@@ -6,6 +6,7 @@
     <title>Sharing a search budget · Adaptive Graph Search</title>
     <link rel="stylesheet" href="batches.css" />
     <script defer src="batch-data.js"></script>
+    <script defer src="scale-data.js"></script>
     <script defer src="batches.js"></script>
   </head>
   <body>
@@ -13,7 +14,8 @@
     <header>
       <a href="./">◈ Adaptive Graph Search</a>
       <nav>
-        <a href="#paths">Inspect a batch</a
+        <a href="#scale">Million-vector test</a
+        ><a href="#paths">Inspect a batch</a
         ><a href="batches.csv" download>Summary CSV ↓</a>
       </nav>
     </header>
@@ -107,6 +109,52 @@
         <div id="tiles" role="group" aria-label="Query selector"></div>
         <p id="details" aria-live="polite"></p>
       </section>
+      <section id="scale" aria-labelledby="scale-title">
+        <div class="brow">Scale check / SIFT1M</div>
+        <h2 id="scale-title">
+          Does a higher average get more searches over the line?
+        </h2>
+        <p class="context">
+          A million descriptors, one graph and 8,000 test queries. Keep the same
+          32-call scheduling rule and compare it with equal work. A search
+          passes if it finds at least nine of ten neighbours.
+        </p>
+        <div class="scale-grid">
+          <div>
+            <label
+              >Mean base calls on SIFT1M<select id="scale-budget">
+                <option>160</option>
+                <option selected>224</option>
+                <option>288</option>
+              </select></label
+            >
+            <p id="scale-summary" aria-live="polite"></p>
+            <p class="note" id="scale-detail"></p>
+          </div>
+          <div>
+            <h3>Crossing the nine-hit threshold</h3>
+            <div class="cross">
+              <div><span>New passes</span><b id="up"></b><i id="plus"></i></div>
+              <div>
+                <span>New misses</span><b id="down"></b><i id="minus"></i>
+              </div>
+            </div>
+            <p id="scale-trade"></p>
+          </div>
+        </div>
+        <p class="note">
+          The bars share a 0–400 scale. Each count is a distinct query. The
+          paired interval resamples 250 whole batches. The three transfer tables
+          were fitted to digits using different source graphs and scored on the
+          same target queries.
+        </p>
+        <p class="note">
+          <a
+            href="https://github.com/limingrui679-design/adaptive-graph-search/blob/main/comparisons/batch/SCALE.md"
+            >Read the full transfer test and reconstruction steps ↗</a
+          >
+        </p>
+      </section>
       <section class="methods">
         <h2>How to read the comparison</h2>
         <p>
@@ -118,11 +166,11 @@
           query.
         </p>
         <p>
-          Each collection has 3,072 held-out queries across three graph seeds.
-          Intervals resample 96 whole batches, keeping seeds together. All
-          policies pay the same entry, tower and exact-tail costs. The totals
-          measure distance calculations. Computing priorities and maintaining
-          queues also takes time.
+          The three smaller collections each have 3,072 held-out queries across
+          three graph seeds. Intervals resample 96 whole batches, keeping seeds
+          together. All policies pay the same entry, tower and exact-tail costs.
+          The totals measure distance calculations. Computing priorities and
+          maintaining queues also takes time.
         </p>
         <p>
           <a

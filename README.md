@@ -23,7 +23,7 @@ At the 98% recall target selected on validation data, adaptive search used **1,1
 
 ## Which query deserves more work?
 
-A resumable C++ cursor redistributes 32-distance blocks inside a fixed batch. On Kuzushiji-MNIST, the frontier-gap rule raised the top-ten hit rate from **91.428% to 94.194%** at equal total work. Across 9,216 query–seed pairs, 1,496 improved and 312 lost hits. It also beat a scheduler calibrated on digit images in all nine collection–budget comparisons.
+A resumable C++ cursor redistributes 32-distance blocks inside a fixed batch. On Kuzushiji-MNIST, the frontier-gap rule raised the top-ten hit rate from **91.428% to 94.194%** at equal total work. Across 9,216 query–seed pairs, 1,496 improved and 312 lost hits. It beat the digit-trained scheduler in all nine small-index comparisons. On the [million-vector index](comparisons/batch/SCALE.md), the same rule recovered **1,210 additional hits** at the primary budget. Of 8,000 queries, 376 crossed the nine-hit threshold and 374 fell below it.
 
 [Inspect individual queries and losses](https://limingrui679-design.github.io/adaptive-graph-search/batches.html) · [Three collections, seven comparisons and independent reconstruction](comparisons/batch/)
 

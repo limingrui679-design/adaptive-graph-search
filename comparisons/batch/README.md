@@ -4,6 +4,8 @@
 
 A search can stop halfway through a neighbour list. Its unused work can buy another query more time to resolve an ambiguous candidate. Does a scheduling rule trained on digits still assign that work well when the images change?
 
+**[Million-vector follow-up](SCALE.md)** · The gap rule recovered 1,210 more hits on SIFT1M at the primary budget. Only two more queries met a nine-hit minimum. At the lowest budget one of the three transferred tables finished ahead of gap.
+
 ## Main comparison
 
 At 224 base calls per query on average, the transferred policy beat equal work on both external collections. A simpler rule that ranks the current frontier gap won every collection–budget comparison among the policies available at query time. I would start with that rule for these workloads. The gap comparison is descriptive. The pre-specified transfer contrast is shown separately.

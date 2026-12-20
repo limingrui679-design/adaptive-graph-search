@@ -213,3 +213,48 @@ el("seed").onchange = batch;
 el("best").onclick = () => jump(1);
 el("worst").onclick = () => jump(-1);
 render();
+
+function renderScale() {
+  const row = scaleScores.find(
+    (x) => x.budget === Number(el("scale-budget").value),
+  );
+  const pct = (n) => ((100 * n) / row.slots).toFixed(3) + "%";
+  const x = row.credits;
+  const gains = x.gap - x.equal;
+  const diff = row.nine_gained - row.nine_lost;
+  const candidates = [x.mnist_7, x.mnist_37, x.mnist_101];
+  el("scale-summary").textContent =
+    "Equal work returned " +
+    pct(x.equal) +
+    " of the possible hits. Gap returned " +
+    pct(x.gap) +
+    ", an extra " +
+    asNumber(gains) +
+    " hits. Both spent " +
+    asNumber(row.total_calls) +
+    " distance calls.";
+  el("scale-detail").textContent =
+    "The 95% interval for gap minus equal work runs from " +
+    row.gap_vs_equal_pp.map((t) => t.toFixed(3)).join(" to ") +
+    " percentage points. The three frozen digit tables scored " +
+    pct(Math.min(...candidates)) +
+    " to " +
+    pct(Math.max(...candidates)) +
+    ".";
+  el("up").textContent = row.nine_gained;
+  el("down").textContent = row.nine_lost;
+  el("plus").style.width = row.nine_gained / 4 + "%";
+  el("minus").style.width = row.nine_lost / 4 + "%";
+  el("scale-trade").textContent =
+    "The net change was " +
+    signed(diff) +
+    " passing queries. Across all queries, " +
+    asNumber(row.better) +
+    " gained hits and " +
+    asNumber(row.worse) +
+    " lost hits. Of those, " +
+    asNumber(row.lost_at_least_three) +
+    " lost at least three.";
+}
+el("scale-budget").onchange = renderScale;
+renderScale();

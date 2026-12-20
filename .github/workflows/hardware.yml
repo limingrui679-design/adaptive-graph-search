@@ -8,6 +8,7 @@ on:
       - 'src/**'
       - 'Makefile'
       - 'comparisons/hardware.py'
+      - 'comparisons/batch/**'
       - 'comparisons/measure_checkpoints.py'
       - 'tools/prepare.py'
       - 'tools/benchmark.py'
@@ -52,6 +53,10 @@ jobs:
           python -m comparisons.hardware measure data runs/host
           python -m comparisons.hardware check runs/host
           cat runs/host/run.json
+      - name: Rebuild the batch comparison from the SIFT1M descriptors
+        run: |
+          python -m pip install scipy==1.15.3
+          python -m comparisons.batch.scale --cache data --source "$RUNNER_TEMP/sift.hdf5"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: sift-${{ matrix.os }}

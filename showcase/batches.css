@@ -350,3 +350,51 @@ small {
     gap: 7px;
   }
 }
+.scale-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  margin: 24px 0;
+}
+.scale-grid select {
+  max-width: 18rem;
+}
+.scale-grid p,
+.context,
+#scale > .note {
+  margin-top: 0.9rem;
+}
+.context {
+  max-width: 72ch;
+}
+#scale .note {
+  color: var(--dim);
+}
+.cross {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+}
+.cross > div {
+  display: grid;
+  grid-template-columns: 6.2rem 2.4rem 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.94rem;
+}
+.cross b {
+  text-align: right;
+}
+.cross i {
+  background: #00695d;
+  height: 14px;
+}
+#minus {
+  background: var(--bad);
+}
+@media (max-width: 730px) {
+  .scale-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
