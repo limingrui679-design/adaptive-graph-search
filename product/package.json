@@ -9,7 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node verify-assets.mjs && node verify.mjs && node verify-graph.mjs && python3 -B decisions/check.py",
+    "test": "node delivery.cjs && node verify-assets.mjs && node verify.mjs && node verify-graph.mjs && python3 -B decisions/check.py",
     "test:browser": "node browser.cjs && node verify-browser.cjs && node decisions/browser.cjs",
     "verify:live": "node browser.cjs --live && node decisions/browser.cjs --live",
     "record": "node verify-assets.mjs --record"

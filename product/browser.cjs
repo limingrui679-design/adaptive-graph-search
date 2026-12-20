@@ -1,7 +1,6 @@
 // Run the same tests against this directory or the exact published release.
 const { chromium } = require("playwright"),
   fs = require("node:fs"),
-  hash = (b) => require("node:crypto").createHash("sha256").update(b).digest("hex"),
   A = require("node:assert/strict");
 const http = require("node:http"),
   path = require("node:path");
@@ -56,7 +55,8 @@ async function assertLinks(p) {
   );
 }
 
-const res = { url, entries: [], tests: {}, errors: [], files: {} };
+const checkDelivery = require("./delivery.cjs");
+const res = { url, entries: [], tests: {}, errors: [], files: {}, delivery: {} };
 async function test(b, w) {
   const p = await b.newPage({
     viewport: { width: w, height: w < 500 ? 885 : 950 },
@@ -215,9 +215,10 @@ async function test(b, w) {
           names.slice(i, i + 4).map(async (f) => {
             let r = await p.request.get(url + f, { timeout: 35000, maxRetries: 2 });
             A.equal(r.status(), 200, f);
-            const sha = hash(await r.body());
-            A.equal(sha, hash(fs.readFileSync(root + f)), f + " content");
-            res.files[f] = sha;
+            const record = checkDelivery(f, fs.readFileSync(root + f), await r.body(), live);
+            A.equal(record.source, o.assets[f], f + " manifest");
+            res.delivery[f] = record;
+            res.files[f] = record.source;
           }),
         );
     }
