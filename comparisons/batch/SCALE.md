@@ -10,6 +10,8 @@ At **224 base calls per query**, the gap rule recovered 51,639 of 80,000 result 
 
 For a service that needs at least nine hits, **376 searches crossed upward and 374 fell below the threshold**. The net improvement was two passing queries out of 8,000. In all, 1,614 queries gained hits, 1,341 lost hits and 209 lost at least three. An average gain alone gives little reason to switch if the nine-hit threshold is the objective.
 
+[Change the required number of hits](https://ranked-retrieval.limingrui2.chatgpt.site/?view=graph&budget=224&goal=9#graph). At the same 224-call budget, requiring at least eight hits gives a net gain of 142 passing queries. Requiring ten gives a net loss of 187. The [paired transition table and batch intervals](../../product/decisions/README.md) account for queries moving in both directions.
+
 | Mean base calls | Equal hits | Gap hits | Digit tables, seeds 7 / 37 / 101 | Hindsight limit | Newly pass / newly miss | Net passes |
 |---:|---:|---:|---:|---:|---:|---:|
 | 160 | 41,612 | 42,537 | 42,410 / 42,592 / 42,511 | 50,216 | 373 / 261 | +112 |

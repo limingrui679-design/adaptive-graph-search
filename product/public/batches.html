@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sharing a search budget · Adaptive Graph Search</title>
+    <link rel="stylesheet" href="batches.css" />
+    <script defer src="batch-data.js"></script>
+    <script defer src="scale-data.js"></script>
+    <script defer src="batches.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to experiment</a>
+    <header>
+      <a href="./#graph">◈ Vector search</a>
+      <nav>
+        <a href="#scale">Million-vector test</a
+        ><a href="#paths">Inspect a batch</a
+        ><a href="batches.csv" download>Summary CSV ↓</a>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="intro">
+        <p class="kicker">Nearest neighbours / Fixed work</p>
+        <h1>Which query gets the next 32 distances?</h1>
+        <p>
+          Each search starts with 96 base-layer distance calculations. Spend the
+          next block on the most promising search, or divide the work evenly.
+          Compare both choices on the same 32 images.
+        </p>
+      </div>
+      <div class="filters">
+        <label
+          >Image collection<select id="data">
+            <option value="kuzushiji">Kuzushiji-MNIST</option>
+            <option value="fashion">Fashion-MNIST</option>
+            <option value="mnist">MNIST · source</option>
+          </select></label
+        >
+        <label
+          >Mean base calls per query<select id="quota">
+            <option>160</option>
+            <option selected>224</option>
+            <option>288</option>
+          </select></label
+        >
+        <label
+          >Pair of policies<select id="pair">
+            <option value="gap_vs_equal">Gap vs equal work</option>
+            <option value="transfer_vs_equal">Transfer vs equal work</option>
+            <option value="gap_vs_transfer">Gap vs transfer</option>
+          </select></label
+        >
+      </div>
+      <section aria-labelledby="summary">
+        <div class="number">
+          <div>
+            <h2 id="summary">Change in top-ten hits</h2>
+            <output id="effect" aria-live="polite"></output>
+            <p id="uncertainty"></p>
+          </div>
+          <p id="verdict"></p>
+        </div>
+        <div class="grid">
+          <div>
+            <h3>Where the policies finish</h3>
+            <p>
+              Share of ten results within the true tenth-neighbour radius. Ties
+              count.
+            </p>
+            <div id="bars"></div>
+            <p class="note" id="span"></p>
+          </div>
+          <div>
+            <h3>Who crosses the nine-hit mark?</h3>
+            <p id="trade"></p>
+            <div class="stats" id="stats"></div>
+            <p class="note" id="counts"></p>
+          </div>
+        </div>
+      </section>
+      <section id="paths" aria-labelledby="inspect">
+        <div class="brow">Direct comparison / 32 searches</div>
+        <h2 id="inspect">Inside one batch</h2>
+        <div class="pick">
+          <label
+            >Graph seed<select id="seed">
+              <option>7</option>
+              <option>37</option>
+              <option>101</option>
+            </select></label
+          >
+          <label
+            >Batch <output id="pos">1</output> of 96<input
+              id="batch"
+              type="range"
+              min="1"
+              max="96"
+              value="1"
+          /></label>
+          <button id="worst">Lowest net change</button
+          ><button id="best">Highest net change</button>
+        </div>
+        <p id="totals"></p>
+        <p class="note">
+          Each tile shows the change in hits for one query. Select a tile or use
+          the arrow keys for its call count and both results.
+        </p>
+        <div id="tiles" role="group" aria-label="Query selector"></div>
+        <p id="details" aria-live="polite"></p>
+      </section>
+      <section id="scale" aria-labelledby="scale-title">
+        <div class="brow">Scale check / SIFT1M</div>
+        <h2 id="scale-title">
+          Does a higher average get more searches over the line?
+        </h2>
+        <p class="context">
+          A million descriptors, one graph and 8,000 test queries. Keep the same
+          32-call scheduling rule and compare it with equal work. A search
+          passes if it finds at least nine of ten neighbours.
+        </p>
+        <div class="scale-grid">
+          <div>
+            <label
+              >Mean base calls on SIFT1M<select id="scale-budget">
+                <option>160</option>
+                <option selected>224</option>
+                <option>288</option>
+              </select></label
+            >
+            <p id="scale-summary" aria-live="polite"></p>
+            <p class="note" id="scale-detail"></p>
+          </div>
+          <div>
+            <h3>Crossing the nine-hit threshold</h3>
+            <div class="cross">
+              <div><span>New passes</span><b id="up"></b><i id="plus"></i></div>
+              <div>
+                <span>New misses</span><b id="down"></b><i id="minus"></i>
+              </div>
+            </div>
+            <p id="scale-trade"></p>
+          </div>
+        </div>
+        <p class="note">
+          The bars share a 0–400 scale. Each count is a distinct query. The
+          paired interval resamples 250 whole batches. The three transfer tables
+          were fitted to digits using different source graphs and scored on the
+          same target queries.
+        </p>
+        <p class="note">
+          <a
+            href="https://github.com/limingrui679-design/adaptive-graph-search/blob/61b23850e8e14ba5a84ae1a7f64aa4ed55543ccd/comparisons/batch/SCALE.md"
+            >Read the full transfer test and reconstruction steps ↗</a
+          >
+        </p>
+      </section>
+      <section class="methods">
+        <h2>How to read the comparison</h2>
+        <p>
+          <b>Gap</b> gives the next block to the smallest ratio of unfinished
+          frontier distance to current tenth-best distance, using squared
+          distances. <b>Transfer</b> estimates the gain per block from digit
+          queries, then applies the same rule to clothing or handwritten
+          characters. Equal work assigns the same number of calls to every
+          query.
+        </p>
+        <p>
+          The three smaller collections each have 3,072 held-out queries across
+          three graph seeds. Intervals resample 96 whole batches, keeping seeds
+          together. All policies pay the same entry, tower and exact-tail costs.
+          The totals measure distance calculations. Computing priorities and
+          maintaining queues also takes time.
+        </p>
+        <p>
+          <a
+            href="https://github.com/limingrui679-design/adaptive-graph-search/tree/61b23850e8e14ba5a84ae1a7f64aa4ed55543ccd/comparisons/batch"
+            >Read the protocol, sources and reconstruction steps ↗</a
+          >
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

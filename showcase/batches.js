@@ -77,7 +77,7 @@ function batch() {
       button.append(number, signed(item.net));
       button.dataset.sign = Math.sign(item.net);
       button.setAttribute(
-        "aria-label",
+        "aria-description",
         "Search " + (i + 1) + ", change in hits " + signed(item.net),
       );
       button.onclick = () => showQuery(i);

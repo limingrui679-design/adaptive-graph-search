@@ -6,6 +6,14 @@ Replay the same nearest-neighbour query under different stopping rules. See exac
 
 [![Vector search · desktop screenshot](screens/desktop.png)](https://ranked-retrieval.limingrui2.chatgpt.site/#graph)
 
+## [Who benefits from a fixed search budget?](https://ranked-retrieval.limingrui2.chatgpt.site/?view=graph&budget=224&goal=9#graph)
+
+With 224 base distance calls per query on average, a shared budget helped 142 more queries reach eight hits and only two more reach nine. It left 187 fewer with all ten. Try a different target and inspect the paired outcomes.
+
+[![Interactive comparison](screens/decision.png)](https://ranked-retrieval.limingrui2.chatgpt.site/?view=graph&budget=224&goal=9#graph)
+
+[Method, source records and replication](decisions/README.md)
+
 ## Try it
 
 Replay SIFT1M query 8620 at a gap of 0.16, then 0.24. The first setting recovers eight of ten neighbours after 24 expansions. The second recovers ten after 96 expansions. The corresponding distance calculations rise from 420 to 1,351.

@@ -21,6 +21,10 @@ Which nearest-neighbour queries benefit from stopping early? This C++20 index se
 
 At the 98% recall target selected on validation data, adaptive search used **1,144,225 fewer distance calculations** than fixed-width search on the same graph. For 4,838 queries, it saved work with the same number of hits inside the exact top-ten radius. On another 436, it saved work and lost hits. Reducing calculations did not translate into lower tail latency on this benchmark: p95 was **341 µs for adaptive search and 178 µs for fixed-width search**. [Paired outcomes](showcase/paired.json) · [Benchmark report](results/REPORT.md)
 
+**[Who benefits from a fixed search budget?](https://ranked-retrieval.limingrui2.chatgpt.site/?view=graph&budget=224&goal=9#graph)** · [Replication](product/decisions/README.md)
+
+With 224 base distance calls per query on average, a shared budget helped 142 more queries reach eight hits and only two more reach nine. It left 187 fewer with all ten. Try a different target and inspect the paired outcomes.
+
 ## Which query deserves more work?
 
 A resumable C++ cursor redistributes 32-distance blocks inside a fixed batch. On Kuzushiji-MNIST, the frontier-gap rule raised the top-ten hit rate from **91.428% to 94.194%** at equal total work. Across 9,216 query–seed pairs, 1,496 improved and 312 lost hits. It beat the digit-trained scheduler in all nine small-index comparisons. On the [million-vector index](comparisons/batch/SCALE.md), the same rule recovered **1,210 additional hits** at the primary budget. Of 8,000 queries, 376 crossed the nine-hit threshold and 374 fell below it.

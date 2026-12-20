@@ -1,3 +1,4 @@
+import { showDecision } from "./decision.js";
 import { plans, compare, describeKey } from "./comparison.js";
 import cfg from "./config.js";
 export const $ = (s) => document.querySelector(s),
@@ -392,6 +393,7 @@ export function start(opts) {
   root.after(guide);
   let oldTab;
   function nav() {
+    showDecision(S.tab);
     const activeEl = document.activeElement;
     const currentControl = activeEl.closest("#nav") ? activeEl.dataset.a : "";
     if (oldTab !== S.tab) {

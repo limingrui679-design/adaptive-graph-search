@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23112e30%22%2F%3E%3Cpath%20d%3D%22M7%2023V14M15%2023V6M23%2023V10%22%20stroke%3D%22%23d1ed89%22%20stroke-width%3D%224%22%2F%3E%3C%2Fsvg%3E">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>When new judgments change the winner · Exact Ranked Retrieval</title>
+    <link rel="stylesheet" href="rounds.css" />
+    <script defer src="rounds-data.js"></script>
+    <script defer src="rounds.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to comparison</a>
+    <header>
+      <div class="wrap top">
+        <a href="./#papers" class="brand"
+          ><i aria-hidden="true"></i>Paper search</a
+        ><a
+          href="https://github.com/limingrui679-design/exact-ranked-retrieval/tree/1b360b9e49ecd8d65829cd1bd291453c3214f094/results/rounds"
+          >Study files ↗</a
+        >
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <section class="lead">
+        <div>
+          <p class="tag">TREC-COVID &nbsp; / &nbsp; Four fixed collections</p>
+          <h1>When new judgments<br />change the winner</h1>
+        </div>
+        <p>
+          Adding the question to the keywords won on average in all four
+          releases. Later human judgments reversed
+          <strong>six topic results.</strong> The search engine returned the
+          same documents in the same order both times.
+        </p>
+      </section>
+      <nav id="rounds" aria-label="Choose document release"></nav>
+      <section class="board" aria-labelledby="title">
+        <div class="tools">
+          <h2 id="title">Inspect a topic</h2>
+          <label
+            >Metadata per document<select id="strategy">
+              <option value="longest">Longest text</option>
+              <option value="first">First record</option>
+            </select></label
+          >
+          <label>Topic<select id="topic"></select></label>
+          <button type="button" id="next">Next reversal →</button>
+        </div>
+        <div id="headline" role="status"></div>
+        <div id="plot"></div>
+        <p class="description">
+          The dot shows the difference in nDCG@10, giving unjudged documents
+          zero credit. The line covers every possible assignment of missing
+          grades, including changes to the ideal top ten. A line entirely on one
+          side of zero settles the comparison.
+        </p>
+        <div class="deck">
+          <h3>Which ranks gained a judgment?</h3>
+          <p>
+            Select a rank for the document ID. Each cell shows the original
+            grade above the later grade. <strong>–</strong> means unjudged.
+            Grades run from 0 to 2.
+          </p>
+        </div>
+        <div id="ranks"></div>
+        <p id="detail" aria-live="polite"></p>
+      </section>
+      <section class="section" aria-labelledby="whole">
+        <h2 id="whole">Across the release</h2>
+        <p id="rollup"></p>
+        <div class="figs" id="facts"></div>
+        <p class="description">
+          Each release keeps its own topics, documents and rankings fixed. The
+          available grades expand from that round’s cumulative set to the
+          chronological set. Topics recur across releases.
+        </p>
+      </section>
+      <section class="section" aria-labelledby="queue-title">
+        <div class="tools">
+          <h2 id="queue-title">Which missing grades matter most?</h2>
+          <label
+            >Review budget (%)<select id="budget">
+              <option>10</option>
+              <option selected>25</option>
+              <option>50</option>
+              <option>100</option>
+            </select></label
+          >
+        </div>
+        <p id="question"></p>
+        <p>
+          Prioritising the largest difference between rank discounts cuts the
+          widest possible range for the
+          <strong>raw discounted gain difference</strong> fastest. A document at
+          the same rank in both lists cancels out. Normalised scores above use a
+          separate denominator.
+        </p>
+        <div id="queue" role="status"></div>
+        <p class="description">
+          The pale extension assumes every requested pair is graded. The solid
+          section counts only grades that later appeared in the archive. The
+          uniform baseline is the exact expectation at the same budget. This
+          exercise replays the archive without assigning work to assessors.
+        </p>
+      </section>
+      <footer>
+        <a href="https://ir.nist.gov/trec-covid/data.html">NIST judgments ↗</a
+        ><a href="https://github.com/allenai/cord19">Document releases ↗</a
+        ><a
+          href="https://github.com/limingrui679-design/exact-ranked-retrieval/blob/1b360b9e49ecd8d65829cd1bd291453c3214f094/results/rounds/queue.csv"
+          >Review queue ↗</a
+        ><a
+          href="https://github.com/limingrui679-design/exact-ranked-retrieval/blob/1b360b9e49ecd8d65829cd1bd291453c3214f094/results/rounds/README.md"
+          >Methods ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>
